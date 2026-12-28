@@ -109,6 +109,7 @@ public class MainViewManager extends Utils {
 		//Set theme!
 		setTheme();
 		mainView.statsView.refreshStats();
+        if (mainView.zenniStatusView != null) mainView.zenniStatusView.refresh();
     }
 	public function showStats():void {
 		mainView.statsView.show();

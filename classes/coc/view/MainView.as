@@ -237,6 +237,7 @@ public class MainView extends Block {
 	public var toolTipView:ToolTipView;
 	public var cornerStatsView:CornerStatsView;
 	public var statsView:StatsView;
+    public var zenniStatusView:ZenniStatusView;
 	public var notificationView:NotificationView;
 	public var monsterStatsView:MonsterStatsView;
 	public var sideBarDecoration:Sprite;
@@ -403,6 +404,9 @@ public class MainView extends Block {
 			width: COLUMN_1_W
 		});
 		this.addElement(this.notificationView);
+        // Zenni-only mini status panel. Does not alter the player or monster stat bars.
+        this.zenniStatusView = new ZenniStatusView();
+        this.addElement(this.zenniStatusView);
 		
 		this.monsterStatsView = new MonsterStatsView(this);
 		this.monsterStatsView.hide();

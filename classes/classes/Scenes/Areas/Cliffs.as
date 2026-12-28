@@ -97,6 +97,35 @@ public class Cliffs extends BaseContent
 			label:'Walk',
 			kind:'walk'
 		}, {
+            name: "Hollow Star return",
+            label: "Hidden Stair",
+            kind: 'place',
+            chance: 0.12,
+            when: function():Boolean { return flags[kFLAGS.ZENNI_HOLLOW_STAR_ENTERED] > 0; },
+            call: SceneLib.zenniScene.discoverHollowStar
+        }, {
+            name: "Hollow Star",
+            label: "Hidden Stair",
+            kind: 'place',
+            chance: 0.08,
+            when: function():Boolean { return flags[kFLAGS.ZENNI_HOLLOW_STAR_ENTERED] == 0; },
+            call: SceneLib.zenniScene.discoverHollowStar
+        }, {
+            name: "Zenni laboratory return",
+            label: "Concealed Lab",
+            kind: 'place',
+            chance: 0.20,
+            when: function():Boolean { return flags[kFLAGS.ZENNI_MET] > 0; },
+            call: SceneLib.zenniScene.enterLab
+        }, {
+			name: "concealed laboratory",
+			label: "Strange Door",
+			kind: 'place',
+			chance: 0.15,
+			unique: true,
+			when: function():Boolean { return flags[kFLAGS.ZENNI_MET] == 0; },
+			call: SceneLib.zenniScene.firstMeeting
+		}, {
 			name: "demonProjects",
 			label : "DemLab Subject",
 			kind  : 'monster',

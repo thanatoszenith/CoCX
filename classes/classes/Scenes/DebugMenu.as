@@ -104,6 +104,7 @@ public class DebugMenu extends BaseContent
 	            addButton(8, "Test Scene", testScene);
 	            addButton(9, "Test Tf", testTfMenu);
 	            addButton(10, "Debug set var", debugSetVarMenu);
+            addButton(11, "Perfected Chimera Tests", zenniDebugMenu).hint("Dedicated Zenni test controls and state presets. These change only Zenni flags.");
 				addButton(14, "Exit", playerMenu);
 			}
             if (CoC.instance.inCombat) {
@@ -215,6 +216,195 @@ public class DebugMenu extends BaseContent
 				}
 
 			}
+		}
+
+		/** Dedicated debug tools for the Zenni / Perfected Chimera integration. */
+		private function zenniDebugMenu():void {
+			clearOutput();
+			outputText("<b>Perfected Chimera Tests</b>\n\n" +
+				"Test Zenni encounters, sample progression, laboratory, Hollow Star, and combat.\n\n" +
+				"Current state: met=" + flags[kFLAGS.ZENNI_MET] +
+				", samples=" + int(flags[kFLAGS.ZENNI_SAMPLE_DRAGON] > 0) +
+				"/" + int(flags[kFLAGS.ZENNI_SAMPLE_SPHINX] > 0) +
+				"/" + int(flags[kFLAGS.ZENNI_SAMPLE_SIREN] > 0) +
+				"/" + int(flags[kFLAGS.ZENNI_SAMPLE_MANTICORE] > 0) +
+				", Ember blood history=" + flags[kFLAGS.ZENNI_EMBER_BLOOD_INGESTED] +
+				", Hollow Star found=" + flags[kFLAGS.ZENNI_HOLLOW_STAR_ENTERED] +
+				", pre-meeting destruction=" + flags[kFLAGS.ZENNI_PHYLACTERY_DESTROYED_PRE_MEETING] +
+				", transformed=" + flags[kFLAGS.ZENNI_INTEGRATION_COMPLETE] +
+                ", betrayed=" + flags[kFLAGS.ZENNI_BETRAYED] + ".\n\n" +
+				"Use the scene controls to inspect the laboratory, sanctuary, and combat behavior.");
+			menu();
+			addButton(0, "Meet Zenni", function():void { SceneLib.zenniScene.firstMeeting(); });
+			addButton(1, "Preset: Met / No Samples", function():void { resetZenniFlags(); flags[kFLAGS.ZENNI_MET] = 1; zenniDebugMenu(); });
+			addButton(2, "Preset: 1 Sample", function():void { resetZenniFlags(); flags[kFLAGS.ZENNI_MET] = 1; flags[kFLAGS.ZENNI_SAMPLE_DRAGON] = 1; zenniDebugMenu(); });
+			addButton(3, "Preset: 2 Samples", function():void { resetZenniFlags(); flags[kFLAGS.ZENNI_MET] = 1; flags[kFLAGS.ZENNI_SAMPLE_DRAGON] = 1; flags[kFLAGS.ZENNI_SAMPLE_SPHINX] = 1; zenniDebugMenu(); });
+			addButton(4, "Preset: 3 Samples", function():void { resetZenniFlags(); flags[kFLAGS.ZENNI_MET] = 1; flags[kFLAGS.ZENNI_SAMPLE_DRAGON] = 1; flags[kFLAGS.ZENNI_SAMPLE_SPHINX] = 1; flags[kFLAGS.ZENNI_SAMPLE_SIREN] = 1; zenniDebugMenu(); });
+			addButton(5, "Preset: 4 Samples", function():void { resetZenniFlags(); flags[kFLAGS.ZENNI_MET] = 1; flags[kFLAGS.ZENNI_SAMPLE_DRAGON] = 1; flags[kFLAGS.ZENNI_SAMPLE_SPHINX] = 1; flags[kFLAGS.ZENNI_SAMPLE_SIREN] = 1; flags[kFLAGS.ZENNI_SAMPLE_MANTICORE] = 1; zenniDebugMenu(); });
+			addButton(6, "Preset: Destroyed Before Meeting", function():void { resetZenniFlags(); flags[kFLAGS.ZENNI_PHYLACTERY_DESTROYED_PRE_MEETING] = 1; zenniDebugMenu(); });
+			addButton(7, "Preset: Betrayal", function():void { resetZenniFlags(); flags[kFLAGS.ZENNI_MET] = 1; flags[kFLAGS.ZENNI_BETRAYED] = 1; zenniDebugMenu(); });
+			addButton(9, "Enter Laboratory", function():void { SceneLib.zenniScene.enterLab(); });
+            addButton(10, "Hollow Star", function():void { SceneLib.zenniScene.discoverHollowStar(); });
+            addButton(11, "Phoenix Rebirth", zenniRebirthTests).hint("Test lethal boss recovery, nonlethal sparring, or prepare a low-HP follower.");
+            addButton(12, "Composite Weapons", zenniWeaponsMenu);
+            addButton(13, "More Tests", zenniDebugMore);
+            addButton(8, "Reset Zenni Flags", function():void { resetZenniFlags(); zenniDebugMenu(); }).hint("Clears all Zenni-related flags.");
+			addButton(14, "Back", accessDebugMenu);
+		}
+
+        private function zenniDebugMore():void {
+            clearOutput();
+            outputText("<b>Perfected Chimera — Scenario Tests</b>\n\nSet up a focused scenario without changing unrelated save data. Use the state diagnostic to check logical preconditions. Combat and scene presentation still require in-game inspection.\n\n");
+            menu();
+            addButton(0,"Fresh State",function():void {resetZenniFlags();zenniDebugMore();});
+            addButton(1,"Ember Blood",function():void {flags[kFLAGS.ZENNI_EMBER_BLOOD_INGESTED] = 1;zenniDebugMore();});
+            addButton(2,"Met/Research",function():void {resetZenniFlags();flags[kFLAGS.ZENNI_MET]=1;flags[kFLAGS.ZENNI_LAB_UNLOCKED]=1;zenniDebugMore();});
+            addButton(3,"Supplier",function():void {resetZenniFlags();flags[kFLAGS.ZENNI_MET]=1;flags[kFLAGS.ZENNI_SAMPLE_DRAGON]=1;flags[kFLAGS.ZENNI_SHOP_STAGE]=1;zenniDebugMore();});
+            addButton(4,"Perfected Form",function():void {resetZenniFlags();flags[kFLAGS.ZENNI_MET]=1;flags[kFLAGS.ZENNI_LAB_UNLOCKED]=1;flags[kFLAGS.ZENNI_SAMPLE_DRAGON]=1;flags[kFLAGS.ZENNI_SAMPLE_SPHINX]=1;flags[kFLAGS.ZENNI_SAMPLE_SIREN]=1;flags[kFLAGS.ZENNI_SAMPLE_MANTICORE]=1;flags[kFLAGS.ZENNI_INTEGRATION_COMPLETE]=1;flags[kFLAGS.ZENNI_SHOP_STAGE]=2;zenniDebugMore();});
+            addButton(5,"Safe Follower",function():void {resetZenniFlags();flags[kFLAGS.ZENNI_MET]=1;flags[kFLAGS.ZENNI_LAB_UNLOCKED]=1;flags[kFLAGS.ZENNI_SAMPLE_DRAGON]=1;flags[kFLAGS.ZENNI_SAMPLE_SPHINX]=1;flags[kFLAGS.ZENNI_FOLLOWER]=1;SceneLib.zenniScene.campVisit();}).hint("Open Zenni at camp. Travel together no longer requires a follower slot or Leadership perk.");
+            addButton(6,"Hollow Star",function():void {resetZenniFlags();flags[kFLAGS.ZENNI_HOLLOW_STAR_ENTERED]=1;zenniDebugMore();});
+            addButton(7,"Early Break",function():void {resetZenniFlags();flags[kFLAGS.ZENNI_PHYLACTERY_DESTROYED_PRE_MEETING]=1;zenniDebugMore();});
+            addButton(8,"Vault Revealed",function():void {resetZenniFlags();flags[kFLAGS.ZENNI_MET]=1;flags[kFLAGS.ZENNI_SAMPLE_DRAGON]=1;flags[kFLAGS.ZENNI_SAMPLE_SPHINX]=1;flags[kFLAGS.ZENNI_SAMPLE_SIREN]=1;flags[kFLAGS.ZENNI_SAMPLE_MANTICORE]=1;flags[kFLAGS.ZENNI_PHYLACTERY_REVEALED]=1;zenniDebugMore();});
+            addButton(9,"Betrayed",function():void {resetZenniFlags();flags[kFLAGS.ZENNI_MET]=1;flags[kFLAGS.ZENNI_BETRAYED]=1;zenniDebugMore();});
+            addButton(10,"State Check",zenniStateCheck);
+            addButton(11,"Laboratory",function():void {SceneLib.zenniScene.enterLab();});
+            addButton(12,"Sanctuary",function():void {SceneLib.zenniScene.discoverHollowStar();});
+            addButton(13,"Weapons",zenniWeaponsMenu);
+            addButton(14,"Back",zenniDebugMenu);
+        }
+        private function zenniStateCheck():void {
+            clearOutput();
+            var samples:int = 0;
+            if (flags[kFLAGS.ZENNI_SAMPLE_DRAGON]>0) samples++;
+            if (flags[kFLAGS.ZENNI_SAMPLE_SPHINX]>0) samples++;
+            if (flags[kFLAGS.ZENNI_SAMPLE_SIREN]>0) samples++;
+            if (flags[kFLAGS.ZENNI_SAMPLE_MANTICORE]>0) samples++;
+            outputText("<b>Zenni Scenario Validation</b>\n\n");
+            outputText("Samples: " + samples + "/4\n");
+            outputText("Appearance state: " + (SceneLib.zenniScene.isPerfected()?"Perfected":"Prototype") + (samples==4 && !SceneLib.zenniScene.isPerfected() ? " (integration ready)" : "") + "\n");
+            outputText("Integration completed: " + flags[kFLAGS.ZENNI_INTEGRATION_COMPLETE] + "\n");
+            outputText("[" + (flags[kFLAGS.ZENNI_BETRAYED]>0 && flags[kFLAGS.ZENNI_FOLLOWER]>0 ? "FAIL" : "PASS") + "] A hostile Zenni cannot remain recruited.\n");
+            outputText("[" + (flags[kFLAGS.ZENNI_BETRAYED]>0 && SceneLib.zenniScene.isTraveling() ? "FAIL" : "PASS") + "] A hostile Zenni cannot accompany you.\n");
+            outputText("[" + (flags[kFLAGS.ZENNI_PHYLACTERY_DESTROYED_PRE_MEETING]>0 && flags[kFLAGS.ZENNI_BETRAYED]>0 && flags[kFLAGS.ZENNI_MET]==0 ? "FAIL" : "PASS") + "] Early phylactery destruction does not trigger retroactive hostility.\n");
+            outputText("[" + (flags[kFLAGS.ZENNI_DRAGON_SPECIAL]>0 && flags[kFLAGS.ZENNI_EMBER_BLOOD_INGESTED]==0 ? "FAIL" : "PASS") + "] Ember-specific upgrade requires actual blood history.\n");
+            outputText("[" + (flags[kFLAGS.ZENNI_PHYLACTERY_REVEALED]>0 && samples!=4 ? "FAIL" : "PASS") + "] Phylactery mechanics revealed only at final research milestone.\n");
+            outputText("Combat execution, automatic healing, player save/reload, sprite display and menu navigation: UNTESTED by this logical check.\n\n");
+            menu();addButton(0,"Back",zenniDebugMore);
+        }
+
+        private function zenniRebirthTests():void {
+            clearOutput();
+            outputText("<b>Zenni — Phoenix Rebirth Tests</b>\n\nEach preset resets Zenni-only flags and changes her relationship state. Save first. Boss rebirth only occurs during a hostile lethal encounter when her HP reaches zero; sparring must not trigger it. Follower presets leave Zenni at one HP with guard raised: encounter an ordinary enemy and let it hit her to test the once-per-battle revival.\n\n");
+            menu();
+            addButton(0,"Nonlethal Spar",function():void {
+                resetZenniFlags();flags[kFLAGS.ZENNI_MET]=1;SceneLib.zenniScene.startDebugCombat();
+            });
+            addButton(1,"Hostile Proto",function():void {
+                resetZenniFlags();flags[kFLAGS.ZENNI_MET]=1;flags[kFLAGS.ZENNI_BETRAYED]=1;SceneLib.zenniScene.startDebugCombat();
+            });
+            addButton(2,"Hostile Perfect",function():void {
+                resetZenniFlags();flags[kFLAGS.ZENNI_MET]=1;flags[kFLAGS.ZENNI_BETRAYED]=1;
+                flags[kFLAGS.ZENNI_SAMPLE_DRAGON]=1;flags[kFLAGS.ZENNI_SAMPLE_SPHINX]=1;
+                flags[kFLAGS.ZENNI_SAMPLE_SIREN]=1;flags[kFLAGS.ZENNI_SAMPLE_MANTICORE]=1;
+                flags[kFLAGS.ZENNI_INTEGRATION_COMPLETE]=1;SceneLib.zenniScene.startDebugCombat();
+            });
+            addButton(3,"Follower Proto",function():void {zenniLowHPFollowerPreset(false);});
+            addButton(4,"Follower Perfect",function():void {zenniLowHPFollowerPreset(true);});
+            addButton(14,"Back",zenniDebugMenu);
+        }
+        private function zenniLowHPFollowerPreset(perfect:Boolean):void {
+            resetZenniFlags();flags[kFLAGS.ZENNI_MET]=1;flags[kFLAGS.ZENNI_FOLLOWER]=1;
+            flags[kFLAGS.ZENNI_TRAVELING]=1;flags[kFLAGS.ZENNI_PARTY_INITIALIZED]=1;
+            flags[kFLAGS.ZENNI_PARTY_HP]=1;flags[kFLAGS.ZENNI_PARTY_GUARD]=1;
+            if (perfect) {
+                flags[kFLAGS.ZENNI_SAMPLE_DRAGON]=1;flags[kFLAGS.ZENNI_SAMPLE_SPHINX]=1;
+                flags[kFLAGS.ZENNI_SAMPLE_SIREN]=1;flags[kFLAGS.ZENNI_SAMPLE_MANTICORE]=1;
+                flags[kFLAGS.ZENNI_INTEGRATION_COMPLETE]=1;
+            }
+            clearOutput();
+            outputText("Zenni is traveling at one HP with her guard raised. The next enemy turn should target her. Her phoenix rebirth has not yet been used this encounter. Find an ordinary hostile encounter; her lethal defeat should trigger revival once.\n\n");
+            menu();addButton(0,"Back",zenniDebugMenu);
+        }
+        private function zenniWeaponsMenu():void {
+            clearOutput();
+            outputText("<b>Composite Weapons — Zenni Tests</b>\n\nChoose a combined technique or one individual eye. Zenni will use it on her first turn; subsequent turns follow her normal combat choices. Save before testing.\n\n");
+            menu();
+            addButton(0,"Fourfold Pounce",function():void {zenniForcedAttack(1);});
+            addButton(1,"Stinger Sweep",function():void {zenniForcedAttack(2);});
+            addButton(2,"Breathstorm",function():void {zenniForcedAttack(3);});
+            addButton(3,"Resonant Voice",function():void {zenniForcedAttack(4);});
+            addButton(4,"Petrifying Eyes",function():void {zenniForcedAttack(5);});
+            addButton(5,"Adaptation",function():void {zenniForcedAttack(6);});
+            addButton(6,"Gold Eye",function():void {zenniForcedAttack(7);});
+            addButton(7,"Green Eye",function():void {zenniForcedAttack(8);});
+            addButton(8,"Violet Eye",function():void {zenniForcedAttack(9);});
+            addButton(9,"Red Eye",function():void {zenniForcedAttack(10);});
+            addButton(10,"Blue Eye",function():void {zenniForcedAttack(11);});
+            addButton(11,"Pink Eye",function():void {zenniForcedAttack(12);});
+            addButton(12,"Synthesis",function():void {zenniForcedAttack(13);});
+            if (SceneLib.zenniScene.isPerfected()) addButton(13,"Pandora's Genesis",function():void {zenniForcedAttack(14);});
+            addButton(14,"Back",zenniDebugMenu);
+        }
+        private function zenniForcedAttack(which:int):void {
+            flags[kFLAGS.ZENNI_DEBUG_FORCED_MOVE] = which;
+            SceneLib.zenniScene.startDebugCombat();
+        }
+
+		private function resetZenniFlags():void {
+            SceneLib.zenniScene.removeFromTeam();
+			flags[kFLAGS.ZENNI_MET] = 0;
+			flags[kFLAGS.ZENNI_SAMPLE_DRAGON] = 0;
+			flags[kFLAGS.ZENNI_SAMPLE_SPHINX] = 0;
+			flags[kFLAGS.ZENNI_SAMPLE_SIREN] = 0;
+			flags[kFLAGS.ZENNI_SAMPLE_MANTICORE] = 0;
+			flags[kFLAGS.ZENNI_EMBER_BLOOD_INGESTED] = 0;
+			flags[kFLAGS.ZENNI_PHYLACTERY_DESTROYED_PRE_MEETING] = 0;
+			flags[kFLAGS.ZENNI_BETRAYED] = 0;
+            flags[kFLAGS.ZENNI_LAB_UNLOCKED] = 0;
+            flags[kFLAGS.ZENNI_HOLLOW_STAR_ENTERED] = 0;
+            flags[kFLAGS.ZENNI_PHYLACTERY_REVEALED] = 0;
+            flags[kFLAGS.ZENNI_FOLLOWER] = 0;
+            flags[kFLAGS.ZENNI_SHOP_STAGE] = 0;
+            flags[kFLAGS.ZENNI_INTEGRATION_COMPLETE] = 0;
+            flags[kFLAGS.ZENNI_DRAGON_SPECIAL] = 0;
+            flags[kFLAGS.ZENNI_DEBUG_FORCED_MOVE] = 0;
+            flags[kFLAGS.ZENNI_RESEARCH_APPROACH] = 0;
+            flags[kFLAGS.ZENNI_LAB_ARCHIVES] = 0;
+            flags[kFLAGS.ZENNI_LAB_GROWTH_AUDIT] = 0;
+            flags[kFLAGS.ZENNI_LAB_CONTAINMENT] = 0;
+            flags[kFLAGS.ZENNI_LAB_RESONANCE] = 0;
+            flags[kFLAGS.ZENNI_LAB_WORKSHOP] = 0;
+            flags[kFLAGS.ZENNI_LAB_PRESSURE] = 0;
+            flags[kFLAGS.ZENNI_LAB_ARCHIVE_GIFT] = 0;
+            flags[kFLAGS.ZENNI_LAB_WORKSHOP_GIFT] = 0;
+            flags[kFLAGS.ZENNI_TALK_SELF] = 0;
+            flags[kFLAGS.ZENNI_TALK_ETHICS] = 0;
+            flags[kFLAGS.ZENNI_TALK_PURPOSE] = 0;
+            flags[kFLAGS.ZENNI_TALK_EXPERIMENTS] = 0;
+            flags[kFLAGS.ZENNI_TALK_EYES] = 0;
+            flags[kFLAGS.ZENNI_TALK_SURVIVAL] = 0;
+            flags[kFLAGS.ZENNI_TALK_LAB] = 0;
+            flags[kFLAGS.ZENNI_TALK_PLAYER] = 0;
+            flags[kFLAGS.ZENNI_TALK_TRUST] = 0;
+            flags[kFLAGS.ZENNI_TALK_STORY] = 0;
+            flags[kFLAGS.ZENNI_TALK_FIELD] = 0;
+            flags[kFLAGS.ZENNI_TALK_LINEAGES] = 0;
+            flags[kFLAGS.ZENNI_TALK_FAMILY] = 0;
+            flags[kFLAGS.ZENNI_SLEEP_AMBUSH_DONE] = 0;
+            flags[kFLAGS.ZENNI_LAB_CONFRONTATIONS] = 0;
+            flags[kFLAGS.ZENNI_HOLLOW_STAGE] = 0;
+            flags[kFLAGS.ZENNI_HOLLOW_CONCORDANCE] = 0;
+            flags[kFLAGS.ZENNI_DAUGHTER_SERAPHINE] = 0;
+            flags[kFLAGS.ZENNI_DAUGHTER_VESPERA] = 0;
+            flags[kFLAGS.ZENNI_DAUGHTER_EMBER] = 0;
+            flags[kFLAGS.ZENNI_DAUGHTER_FROSTWHISPER] = 0;
+            flags[kFLAGS.ZENNI_PARTY_INITIALIZED] = 0;
+            flags[kFLAGS.ZENNI_PARTY_HP] = 0;
+            flags[kFLAGS.ZENNI_PARTY_GUARD] = 0;
+            flags[kFLAGS.ZENNI_TRAVELING] = 0;
+            flags[kFLAGS.ZENNI_TURN_ACTED] = 0;
+            flags[kFLAGS.ZENNI_PARTY_PANDORA_USED] = 0;
+            flags[kFLAGS.ZENNI_PARTY_REBIRTH_USED] = 0;
 		}
 
 		private function testTfMenu():void {

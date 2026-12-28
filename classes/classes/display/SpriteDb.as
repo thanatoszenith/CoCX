@@ -9,6 +9,45 @@ import flash.display.Bitmap;
 import flash.display.BitmapData;
 
 public class SpriteDb {
+	// Zenni's in-world composite anatomy: paired state sprites fitted to the 224x224 portrait.
+	// They are embedded as separate states so the scene can swap appearance only
+	// after all four rare-sample flags have been recorded.
+	[Embed(source="../../../res/sprites/zenni-prototype.png")]
+	public static var s_zenniPrototype:Class;
+	[Embed(source="../../../res/sprites/zenni-perfected.png")]
+	public static var s_zenniPerfected:Class;
+	[Embed(source="../../../res/sprites/zenni-seraphine.png")]
+	public static var s_zenniSeraphine:Class;
+	[Embed(source="../../../res/sprites/zenni-vespera.png")]
+	public static var s_zenniVespera:Class;
+	[Embed(source="../../../res/sprites/zenni-ember.png")]
+	public static var s_zenniEmber:Class;
+	[Embed(source="../../../res/sprites/zenni-frostwhisper.png")]
+	public static var s_zenniFrostwhisper:Class;
+	[Embed(source="../../../res/sprites/hollow-01-ashen-antlerhound.png")]
+	public static var s_hollowAntlerhound:Class;
+	[Embed(source="../../../res/sprites/hollow-02-gloamglass-harpy.png")]
+	public static var s_hollowHarpy:Class;
+	[Embed(source="../../../res/sprites/hollow-03-mire-eyed-gorgon.png")]
+	public static var s_hollowGorgon:Class;
+	[Embed(source="../../../res/sprites/hollow-04-ironjaw-myconid.png")]
+	public static var s_hollowMyconid:Class;
+	[Embed(source="../../../res/sprites/hollow-05-tidebone-leviathan.png")]
+	public static var s_hollowLeviathan:Class;
+	[Embed(source="../../../res/sprites/hollow-06-crowned-boneweaver.png")]
+	public static var s_hollowBoneweaver:Class;
+	[Embed(source="../../../res/sprites/hollow-07-thunderbrood-chimera.png")]
+	public static var s_hollowChimera:Class;
+	[Embed(source="../../../res/sprites/hollow-08-lantern-vesperbat.png")]
+	public static var s_hollowVesperbat:Class;
+	[Embed(source="../../../res/sprites/hollow-09-frostbramble-colossus.png")]
+	public static var s_hollowColossus:Class;
+	[Embed(source="../../../res/sprites/hollow-10-star-scarred-mirrorbeast.png")]
+	public static var s_hollowMirrorbeast:Class;
+	[Embed(source="../../../res/sprites/warden-01-outer-shell.png")]
+	public static var s_hollowWardenShell:Class;
+	[Embed(source="../../../res/sprites/warden-02-inner-form.png")]
+	public static var s_hollowWardenInner:Class;
 	public function SpriteDb() {
 	}
 

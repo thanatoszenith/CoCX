@@ -1,4 +1,4 @@
-﻿package classes.Scenes.Combat {
+package classes.Scenes.Combat {
 import classes.BaseContent;
 import classes.BodyParts.*;
 import classes.CoC;
@@ -161,6 +161,9 @@ public class Combat extends BaseContent {
      */
     public function monsterDefeatCheck():Boolean{
         var combatEnd:Boolean = false;
+        if (monster is ZenniBoss && (monster as ZenniBoss).tryPhoenixRebirth()) {
+            return false; // Phoenix recovery consumes the once-per-fight resurrection, not a win.
+        }
         if (monster.isHPDefeatable() && monster.HP <= monster.minHP()) {
             doNext(endHpVictory);
             combatEnd = true;
@@ -747,6 +750,7 @@ public class Combat extends BaseContent {
     public function isPlayerSilenced():Boolean {
         var silenced:Boolean = false;
         if (player.hasStatusEffect(StatusEffects.ThroatPunch)) silenced = true;
+        if (player.hasStatusEffect(StatusEffects.ZenniVocalSuppression)) silenced = true;
         if (player.hasStatusEffect(StatusEffects.WebSilence)) silenced = true;
         if (player.hasStatusEffect(StatusEffects.GooArmorSilence)) silenced = true;
         return silenced;
@@ -844,6 +848,7 @@ public class Combat extends BaseContent {
 
     public function canUseMagic():Boolean {
         if (player.hasStatusEffect(StatusEffects.ThroatPunch)) return false;
+        if (player.hasStatusEffect(StatusEffects.ZenniVocalSuppression)) return false;
         else if (player.hasStatusEffect(StatusEffects.WebSilence)) return false;
         else if (player.hasStatusEffect(StatusEffects.GooArmorSilence)) return false;
         else if (player.hasStatusEffect(StatusEffects.WhipSilence)) return false;
@@ -867,6 +872,7 @@ public class Combat extends BaseContent {
             flags[kFLAGS.IN_COMBAT_PLAYER_COMPANION_1_ACTION] = 0;
             flags[kFLAGS.IN_COMBAT_PLAYER_COMPANION_2_ACTION] = 0;
             flags[kFLAGS.IN_COMBAT_PLAYER_COMPANION_3_ACTION] = 0;
+            flags[kFLAGS.ZENNI_TURN_ACTED] = 0;
             flags[kFLAGS.IN_COMBAT_PLAYER_WILL_O_THE_WISP_ATTACKED] = 0;
             flags[kFLAGS.IN_COMBAT_PLAYER_FLYING_SWORD_ATTACKED] = 0;
             flags[kFLAGS.IN_COMBAT_PLAYER_GOLEM_ATTACKED] = 0;
@@ -12423,11 +12429,22 @@ public class Combat extends BaseContent {
     }
 
     //ENEMYAI!
+    // Scoped marker: only damage dealt during an enemy's own AI action can be
+    // redirected to Zenni. Environmental damage and self-inflicted harm cannot.
+    public var zenniEnemyAction:Boolean = false;
+    public var zenniEnemyTargetsFollower:Boolean = false;
     public function enemyAIImpl():void {
         if(monsterDefeatCheck()){
             return;
         }
-        monster.doAI();
+        // A single target decision per enemy turn prevents multi-hit attacks
+        // from jumping randomly between the player and Zenni.
+        zenniEnemyTargetsFollower = SceneLib.zenniScene.isTraveling() &&
+            !(monster is ZenniBoss) && SceneLib.zenniScene.partyAlive() &&
+            (flags[kFLAGS.ZENNI_PARTY_GUARD] > 0 || rand(100) < 35);
+        zenniEnemyAction = true;
+        try { monster.doAI(); }
+        finally { zenniEnemyAction = false; zenniEnemyTargetsFollower = false; }
         if (player.statStore.hasBuff("ScarletSpiritCharge")) pc.HPChange(-Math.round(player.maxHP()*0.05), false, false);
         if (player.statStore.hasBuff("TranceTransformation")) player.soulforce -= 50;
         if (player.statStore.hasBuff("CrinosShape")) {
@@ -12603,6 +12620,16 @@ public class Combat extends BaseContent {
                 if (player.statusEffectv1(StatusEffects.Sealed2) <= 0) player.removeStatusEffect(StatusEffects.Sealed2);
                 else outputText("<b>One of your combat abilities is currently disabled as aftereffect of recent enemy attack!</b>\n\n");
             }
+        }
+        if (player.hasStatusEffect(StatusEffects.ZenniVocalSuppression)) {
+            player.addStatusValue(StatusEffects.ZenniVocalSuppression,1,-1);
+            if (player.statusEffectv1(StatusEffects.ZenniVocalSuppression) <= 0) player.removeStatusEffect(StatusEffects.ZenniVocalSuppression);
+            else outputText("A strange resonance makes spellcasting and singing difficult.\n\n");
+        }
+        if (player.hasStatusEffect(StatusEffects.RegenInhibitor)) {
+            player.addStatusValue(StatusEffects.RegenInhibitor,1,-1);
+            if (player.statusEffectv1(StatusEffects.RegenInhibitor) <= 0) player.removeStatusEffect(StatusEffects.RegenInhibitor);
+            else outputText("The experimental inhibitor continues to limit your recovery.\n\n");
         }
         if (player.hasStatusEffect(StatusEffects.WhipSilence)) {
             player.addStatusValue(StatusEffects.WhipSilence, 1, -1);
@@ -16215,6 +16242,10 @@ public class Combat extends BaseContent {
     public function startCombatImpl(monster_:Monster, plotFight_:Boolean = false):void {
         combatRound = 1;
         CoC.instance.plotFight = plotFight_;
+        // Reset Zenni's opening technique and biological rebirth for THIS fight,
+        // not every round. Save indexes remain persistent but are encounter-local.
+        flags[kFLAGS.ZENNI_PARTY_PANDORA_USED] = 0;
+        flags[kFLAGS.ZENNI_PARTY_REBIRTH_USED] = 0;
         mainView.hideMenuButton(MainView.MENU_DATA);
         mainView.hideMenuButton(MainView.MENU_APPEARANCE);
         mainView.hideMenuButton(MainView.MENU_LEVEL);
@@ -16225,6 +16256,13 @@ public class Combat extends BaseContent {
         inCombat = true;
         monster = monster_;
         monster.prepareForCombat();
+        // Zenni stays close enough to study and advise during dangerous encounters.
+        // Sparring against Zenni herself never grants her assistance.
+        if (flags[kFLAGS.ZENNI_FOLLOWER] > 0 && flags[kFLAGS.ZENNI_BETRAYED] == 0 &&
+            SceneLib.zenniScene.isTraveling() && !(monster is ZenniBoss)) {
+            player.addCombatBuff('str', 30, "Zenni's Tactical Assistance", "ZenniCompanionStr");
+            player.addCombatBuff('tou', 25, "Zenni's Field Equipment", "ZenniCompanionTou");
+        }
         if (monster.short == "Ember") {
             monster.pronoun1 = SceneLib.emberScene.emberMF("he", "she");
             monster.pronoun2 = SceneLib.emberScene.emberMF("him", "her");
@@ -16263,6 +16301,8 @@ public class Combat extends BaseContent {
 
     public function startCombatImmediateImpl(monster_:Monster, _plotFight:Boolean):void {
         CoC.instance.plotFight = _plotFight;
+        flags[kFLAGS.ZENNI_PARTY_PANDORA_USED] = 0;
+        flags[kFLAGS.ZENNI_PARTY_REBIRTH_USED] = 0;
         mainView.hideMenuButton(MainView.MENU_DATA);
         mainView.hideMenuButton(MainView.MENU_APPEARANCE);
         mainView.hideMenuButton(MainView.MENU_LEVEL);
@@ -16271,6 +16311,13 @@ public class Combat extends BaseContent {
         inCombat = true;
         monster = monster_;
         monster.prepareForCombat();
+        // Zenni stays close enough to study and advise during dangerous encounters.
+        // Sparring against Zenni herself never grants her assistance.
+        if (flags[kFLAGS.ZENNI_FOLLOWER] > 0 && flags[kFLAGS.ZENNI_BETRAYED] == 0 &&
+            SceneLib.zenniScene.isTraveling() && !(monster is ZenniBoss)) {
+            player.addCombatBuff('str', 30, "Zenni's Tactical Assistance", "ZenniCompanionStr");
+            player.addCombatBuff('tou', 25, "Zenni's Field Equipment", "ZenniCompanionTou");
+        }
         if (monster.short == "Ember") {
             monster.pronoun1 = SceneLib.emberScene.emberMF("he", "she");
             monster.pronoun2 = SceneLib.emberScene.emberMF("him", "her");
@@ -16933,6 +16980,8 @@ public function combatRoundOver():void {
 		else flags[kFLAGS.COMBAT_MAGICAL_CHARM] = 1;
 	}
     player.restoreHPRatio();
+    // Zenni's attack is resolved by CombatUI as her own normal companion turn.
+    // No extra passive strike: standing at camp cannot produce battlefield damage.
     recoveryOfResourcesImpl();
     statScreenRefresh();
     flags[kFLAGS.ENEMY_CRITICAL] = 0;

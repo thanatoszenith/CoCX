@@ -1405,6 +1405,7 @@ public class EmberScene extends NPCAwareContent implements TimeAwareInterface {
         }
         //Flag as drinking her blood today!
         flags[kFLAGS.DRANK_EMBER_BLOOD_TODAY] = 1;
+        flags[kFLAGS.ZENNI_EMBER_BLOOD_INGESTED] = 1;
         //Medium/high get stat boosts!
         var stat:int = rand(4);
         if (stat == 0) dynStats("str", 1);

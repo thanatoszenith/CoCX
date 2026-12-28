@@ -301,6 +301,18 @@ public class DungeonEngine extends DungeonAbstractContent {
 			case DUNGEON_TWILIGHT_GROVE_4: return twilightgrove.room4TG;
 			case DUNGEON_TWILIGHT_GROVE_5: return twilightgrove.room5TG;
 			case DUNGEON_TWILIGHT_GROVE_6: return twilightgrove.room6TG;
+            case DUNGEON_HOLLOW_STAR_01: return curry(SceneLib.zenniScene.hollowRoom, 0);
+            case DUNGEON_HOLLOW_STAR_02: return curry(SceneLib.zenniScene.hollowRoom, 1);
+            case DUNGEON_HOLLOW_STAR_03: return curry(SceneLib.zenniScene.hollowRoom, 2);
+            case DUNGEON_HOLLOW_STAR_04: return curry(SceneLib.zenniScene.hollowRoom, 3);
+            case DUNGEON_HOLLOW_STAR_05: return curry(SceneLib.zenniScene.hollowRoom, 4);
+            case DUNGEON_HOLLOW_STAR_06: return curry(SceneLib.zenniScene.hollowRoom, 5);
+            case DUNGEON_HOLLOW_STAR_07: return curry(SceneLib.zenniScene.hollowRoom, 6);
+            case DUNGEON_HOLLOW_STAR_08: return curry(SceneLib.zenniScene.hollowRoom, 7);
+            case DUNGEON_HOLLOW_STAR_09: return curry(SceneLib.zenniScene.hollowRoom, 8);
+            case DUNGEON_HOLLOW_STAR_10: return curry(SceneLib.zenniScene.hollowRoom, 9);
+            case DUNGEON_HOLLOW_STAR_11: return curry(SceneLib.zenniScene.hollowRoom, 10);
+            case DUNGEON_HOLLOW_STAR_12: return curry(SceneLib.zenniScene.hollowRoom, 11);
             //error
             default: throw new Error("Illegal dungeon location!")
         }

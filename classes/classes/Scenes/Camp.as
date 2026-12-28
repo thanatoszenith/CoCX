@@ -1264,6 +1264,7 @@ public class Camp extends NPCAwareContent{
 
 	public function followersCount():Number {
 		var counter:Number = 0;
+        if (flags[kFLAGS.ZENNI_FOLLOWER] > 0 && flags[kFLAGS.ZENNI_BETRAYED] == 0) counter++;
 		if (flags[kFLAGS.ALVINA_FOLLOWER] > 12 && flags[kFLAGS.ALVINA_FOLLOWER] < 20) counter++;
 		if (flags[kFLAGS.SIEGWEIRD_FOLLOWER] > 3) counter++;
 		if (flags[kFLAGS.AURORA_LVL] >= 1) counter++;
@@ -2048,6 +2049,15 @@ public class Camp extends NPCAwareContent{
 			//ADD MENU FLAGS/INDIVIDUAL FOLLOWER TEXTS
 			menu();
 		}
+        // Zenni is a recruitable follower, not a lover or an always-active passive buff.
+        // Camp access persists whether she is actively occupying a combat team slot or resting.
+        if (flags[kFLAGS.ZENNI_FOLLOWER] > 0 && flags[kFLAGS.ZENNI_BETRAYED] == 0) {
+            if (SceneLib.zenniScene.isTraveling())
+                outputText(SceneLib.zenniScene.isPerfected() ? "Zenni has brought her field notes back to the [camp]. Her four scaled hands are cleaning the instruments she carried on the trail.\n\n" : "Zenni has brought her field notes back to the [camp]. Her white four-sleeved laboratory coat is spread neatly beside her while four clawed hands clean her travel instruments.\n\n");
+            else
+                outputText("Zenni keeps a travel satchel and a compact medicine case near the edge of the [camp]. She is available to accompany you when you ask.\n\n");
+            buttons.add("Zenni", SceneLib.zenniScene.campVisit).hint("Visit your chimera companion, manage her place on the team, or receive field treatment.");
+        }
 		if (!(model.time.hours <= 5 || model.time.hours >= 23)) {
 			//Aether Twins
 			if (flags[kFLAGS.AETHER_DEXTER_TWIN_AT_CAMP] > 0 || flags[kFLAGS.AETHER_SINISTER_TWIN_AT_CAMP] > 0) {
@@ -4598,6 +4608,10 @@ public class Camp extends NPCAwareContent{
 			CoC.instance.saves.saveGameToSharedObject(player.slotName);
 		}
 
+		// On the first night after Zenni is betrayed, she attacks before any
+		// ordinary sleep recovery, dreams, or follower night events can run.
+		if (CoC.instance.timeQ == 0 && SceneLib.zenniScene.startBetrayalSleepAmbush()) return;
+
 		IsSleeping = true;
 		campQ = true;
 		if (CoC.instance.timeQ == 0) {
@@ -5013,7 +5027,9 @@ public class Camp extends NPCAwareContent{
 	}
 
 	public function placesCount():int {
-		var places:int = 0;
+        var places:int = 0;
+        if (flags[kFLAGS.ZENNI_LAB_UNLOCKED] > 0) places++;
+        if (flags[kFLAGS.ZENNI_HOLLOW_STAR_ENTERED] > 0) places++;
 		if (flags[kFLAGS.BAZAAR_ENTERED] > 0) places++;
 		if (flags[kFLAGS.FOUND_CATHEDRAL] > 0) places++;
 		if (flags[kFLAGS.FACTORY_FOUND] >= 0 || flags[kFLAGS.DISCOVERED_DUNGEON_2_ZETAZ] > 0 || flags[kFLAGS.DISCOVERED_WITCH_DUNGEON] > 0) places++;
@@ -5150,8 +5166,12 @@ public class Camp extends NPCAwareContent{
 		} else {
 			bd.add("");
 		}
-		bd.add("");
-		bd.add("");
+        bd.add("Zenni's Lab", SceneLib.zenniScene.enterLab)
+                .hint("Visit the concealed laboratory in the Cliffs.")
+                .disableIf(flags[kFLAGS.ZENNI_LAB_UNLOCKED] <= 0, "Discover its entrance in the Cliffs.", null, "???");
+        bd.add("Hollow Star", SceneLib.zenniScene.discoverHollowStar)
+                .hint("Return to the hidden subterranean sanctuary beneath the Cliffs.")
+                .disableIf(flags[kFLAGS.ZENNI_HOLLOW_STAR_ENTERED] <= 0, "Find the hidden stair in the Cliffs.", null, "???");
 		bd.add("");
 		bd.add("");
 		// Row 7 - dungeons 1-5
@@ -5320,6 +5340,10 @@ public class Camp extends NPCAwareContent{
 		if (player.hasStatusEffect(StatusEffects.MeetXuviel) && player.statusEffectv1(StatusEffects.MeetXuviel) >= 4) addButton(2, "Demon lair", SceneLib.demonicLair.demonLairMainMenu).hint("Visit Xuviel’s lair.");
 		else addButtonDisabled(2, "???", "Only for Xuviel’s 9th Wife.");
 
+        if (flags[kFLAGS.ZENNI_LAB_UNLOCKED]>0) addButton(3,"Zenni's Lab",SceneLib.zenniScene.enterLab).hint("Visit the concealed laboratory in the Cliffs.");
+        else addButtonDisabled(3,"???","Find a concealed entrance in the Cliffs.");
+        if (flags[kFLAGS.ZENNI_HOLLOW_STAR_ENTERED]>0) addButton(4,"Hollow Star",SceneLib.zenniScene.discoverHollowStar).hint("Return to the sanctuary in the Cliffs.");
+        else addButtonDisabled(4,"???","Find the hidden stair in the Cliffs.");
 		addButton(9, "Previous", placesToPage2);
 		addButton(14, "Back", playerMenu);
 	}

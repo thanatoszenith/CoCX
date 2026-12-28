@@ -1268,6 +1268,9 @@ import classes.StatusEffects.VampireThirstEffect;
 		public static const Rage:StatusEffectType                      = mkCombat("Rage");
 		public static const RaijuStaticDischarge:StatusEffectType      = mkCombat("Raiju Static Discharge");
 		public static const RegenInhibitor:StatusEffectType            = mkCombat("Regen Inhibitor");
+        // Used exclusively by Zenni's biological attacks; timed by Combat/Monster.
+        public static const ZenniVocalSuppression:StatusEffectType = mkCombat("Zenni Vocal Suppression");
+        public static const ZenniBloodLoss:StatusEffectType = mkCombat("Zenni Blood Loss");
 		public static const RegenInhibitorPetrify:StatusEffectType     = mkCombat("Regen Inhibitor (Petrify)");
 		public static const RegenSurge:StatusEffectType                = mkCombat("Regen Surge");
 		public static const ResonanceVolley:StatusEffectType           = mkCombat("Resonance Volley");
