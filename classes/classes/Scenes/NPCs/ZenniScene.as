@@ -53,7 +53,8 @@ public class ZenniScene extends BaseContent {
         if (flags[FOLLOWER] == 0 || flags[BETRAYED] > 0) return false;
         // Seamlessly migrate pre-existing saves in which she was assigned to a
         // standard follower slot; free that slot for the original companion.
-        if (flags[kFLAGS.PLAYER_COMPANION_1] == "Zenni" ||
+        if (flags[kFLAGS.PLAYER_COMPANION_0] == "Zenni" ||
+            flags[kFLAGS.PLAYER_COMPANION_1] == "Zenni" ||
             flags[kFLAGS.PLAYER_COMPANION_2] == "Zenni" ||
             flags[kFLAGS.PLAYER_COMPANION_3] == "Zenni") {
             flags[kFLAGS.ZENNI_TRAVELING] = 1;
@@ -63,6 +64,7 @@ public class ZenniScene extends BaseContent {
     }
 
     private function clearLegacySlots():void {
+        if (flags[kFLAGS.PLAYER_COMPANION_0] == "Zenni") flags[kFLAGS.PLAYER_COMPANION_0] = "";
         if (flags[kFLAGS.PLAYER_COMPANION_1] == "Zenni") flags[kFLAGS.PLAYER_COMPANION_1] = "";
         if (flags[kFLAGS.PLAYER_COMPANION_2] == "Zenni") flags[kFLAGS.PLAYER_COMPANION_2] = "";
         if (flags[kFLAGS.PLAYER_COMPANION_3] == "Zenni") flags[kFLAGS.PLAYER_COMPANION_3] = "";
@@ -1202,7 +1204,17 @@ public class ZenniScene extends BaseContent {
     }
     private function hollowStarMenu():void {
         DungeonAbstractContent.inDungeon = false;
+        recoverConcordanceOnReturn();
         menu(); addButton(0,"Inner chamber",innerSanctuary); addButton(1,"Containment annex",hollowAnnex).hint("Investigate the sealed lower passages beneath the sanctuary."); addButton(2,"Return",explorer.done);
+    }
+
+    /** Restore earned permanent rewards after loading earlier completed saves. */
+    private function recoverConcordanceOnReturn():void {
+        if (int(flags[kFLAGS.ZENNI_HOLLOW_STAGE]) < 12) return;
+        if (player.hasKeyItem("Hollow Star Concordance") < 0)
+            player.createKeyItem("Hollow Star Concordance", 0, 0, 0, 0);
+        if (!player.statStore.hasBuff("HollowStarConcordance"))
+            player.buff("HollowStarConcordance").withText("Hollow Star Concordance").addWis(15).addInt(15);
     }
 
     /** The four creations are people, not equipment or combat trophies. */
@@ -1272,7 +1284,6 @@ public class ZenniScene extends BaseContent {
         index = Math.max(0, Math.min(11, index));
         DungeonAbstractContent.inDungeon = true;
         DungeonAbstractContent.dungeonLoc = DungeonAbstractContent.DUNGEON_HOLLOW_STAR_01 + index;
-        hollowSelectEncounterSprite(index);
         clearOutput();
         outputText("The Hollow Star's containment annex opens onto a maze of sealed, numbered chambers. Steel reinforcements cross the older masonry. Each chamber has its own pressure regulator and an emergency release, but many of the original mechanisms are still live.\n\n");
         if (index < 10) {
@@ -1318,6 +1329,9 @@ public class ZenniScene extends BaseContent {
             west < 0 ? null : curry(hollowRoom, west),
             east < 0 ? null : curry(hollowRoom, east)
         );
+        // The dungeon navigation builder clears the portrait, so select the
+        // exact specimen AFTER the navigation buttons are configured.
+        hollowSelectEncounterSprite(index);
         if (index == stage && stage < 12) {
             if (index < 10 && index % 2 == 1) {
                 addButton(0,"Trace service marks",hollowSafePassage);
@@ -1325,8 +1339,7 @@ public class ZenniScene extends BaseContent {
             } else addButton(0, index >= 10 ? "Challenge Warden" : "Enter chamber", hollowStartFight);
         }
         if (index == 11 && stage >= 12) {
-            if (player.hasKeyItem("Hollow Star Concordance") < 0) player.createKeyItem("Hollow Star Concordance", 0, 0, 0, 0);
-            if (!player.statStore.hasBuff("HollowStarConcordance")) player.buff("HollowStarConcordance").withText("Hollow Star Concordance").addWis(15).addInt(15);
+            recoverConcordanceOnReturn();
             outputText("The Warden's core is cold. Your Hollow Star Concordance resonates against the empty containment seals.\n\n");
         }
         addButton(2,"Leave annex",hollowStarMenu);
@@ -1384,10 +1397,9 @@ public class ZenniScene extends BaseContent {
             flags[kFLAGS.ZENNI_HOLLOW_STAGE]=12;
             if(flags[kFLAGS.ZENNI_HOLLOW_CONCORDANCE] ==0) {
                 flags[kFLAGS.ZENNI_HOLLOW_CONCORDANCE]=1;
-                if (player.hasKeyItem("Hollow Star Concordance") < 0) player.createKeyItem("Hollow Star Concordance", 0, 0, 0, 0);
                 player.gems += 1500;
-                if(!player.statStore.hasBuff("HollowStarConcordance")) player.buff("HollowStarConcordance").withText("Hollow Star Concordance").addWis(15).addInt(15);
             }
+            recoverConcordanceOnReturn();
             outputText("The Warden's inner core splits, and every sealed door in the annex answers with a single clear chime. From the cradle you recover the Hollow Star Concordance: a six-pointed instrument that settles into a steady light at your touch. The defeated core's reserve of 1,500 gems is yours as well.\n\n");
             outputText("In the silence afterward, you understand something Zenni has spent years trying to put into words. An experiment does not become a person because the maker wills it. It becomes a person when it can say no.\n\n");
         }
