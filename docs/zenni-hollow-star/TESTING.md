@@ -15,13 +15,15 @@
 
 ## Zenni and laboratory playtest
 
-- [x] Opened the lab and confirmed the four sample choices and Mutagenics options are gated when the required samples are missing.
+- [x] Opened the lab with a one-sample preset and confirmed the remaining sample choices and Mutagenics options are gated when their required samples are missing.
 - [x] Opened Research, Field Projects, Journal/Hollow Star counters, and the daughter creation route.
-- [x] Solved the archive investigation and used the maintenance regulator route; progress advanced from 0/6 to 2/6.
-- [x] Joined Zenni as a follower, traveled with her, confirmed her separate 1.7m/1.7m HP display, and returned to camp.
+- [x] Completed all six lower-lab investigations with the debug character: archive scale correction, growth ward coolant, containment vent order, resonance tuning, workshop assistant repair, and pressure regulator. The investigation counter reached 6/6 and the field log reported all six systems complete.
+- [x] Claimed the inspection gift; it appeared after all six investigations and disappeared from the menu after its one-time claim.
+- [x] Used the four-sample debug preset to start and complete Final Integration. The perfected form sprite displayed, and the companion recruitment scene opened.
+- [x] Joined Zenni as a follower in a prior run, traveled with her, confirmed her separate 1.7m/1.7m HP display, and returned to camp.
 - [x] Exercised hostile betrayal and defeat/recovery screens.
 - [x] Triggered Phoenix Rebirth on the first lethal hit and confirmed a later lethal hit reached the hostile death sequence.
-- [ ] Complete all four sample branches, every maintenance project, and final integration in ordinary progression.
+- [ ] Traverse ordinary specimen acquisition and all four complete sample lineage routes without presets.
 - [ ] Exercise every Zenni combat action and complete the post-meeting speed-gated phylactery escape in ordinary progression.
 
 ## Hollow Star playtest
@@ -35,4 +37,4 @@
 
 ## Remaining platform coverage
 
-The Ruffle pass covered the debug SWF. A physical Android install and save transfer were not available in this session. The supplied fullscreen behavior was left intact. The project was not exhaustively traversed through every dialogue branch, every combat action, or every save/load path.
+The Ruffle pass covered the debug SWF. A physical Android install and save transfer were not available in this session. The supplied fullscreen behavior was left intact. Ordinary specimen acquisition, every combat action, every dialogue branch, the successful simulation victory path, and every save/load path were not exhaustively traversed.

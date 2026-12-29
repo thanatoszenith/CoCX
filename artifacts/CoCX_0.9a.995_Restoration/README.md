@@ -6,7 +6,7 @@ This folder contains the restored debug APK, its matching standalone mobile SWF,
 
 - `CoCX_HollowStar_Restored_Debug_ARM64.apk` — 37,258,126 bytes — `5f384b970f9c8d3eb9367c93fdec26aeb69b04370fdbe79f265d3376d4473917`
 - `CoC-Mobile-Beta.swf` — 28,153,763 bytes — `4530079951f44b19eadd6c0f2639422e2a88a28280fd2e55f0721b11f54846da`
-- `CoCX_Zenni_HollowStar_ModOnly_Source_0.9a.995_Debug.zip` — 1,461,857 bytes — `9dcc5ac72b73726c500a5cce1a44a97c78ceb711f3490ae539523f13b0dbdf78`
+- `CoCX_Zenni_HollowStar_ModOnly_Source_0.9a.995_Debug.zip` — 1,462,086 bytes — `9f7441e090c045e5f379be31fcfc3224f211a8a1ac70b5f54d826dd531e8ad6f`
 
 ## Validation
 

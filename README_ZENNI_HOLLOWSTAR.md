@@ -13,9 +13,9 @@ Restored debug content for Corruption of Champions Xianxia, based on the CoCX 0.
 
 ## Playtest status
 
-The debug SWF was rebuilt with Apache Flex 4.16.1 and Player API 32.0, then played in Ruffle 0.8.0. The new Zenni Scenario Validation screen rendered five readable PASS results. The manual run also covered All Unlocks, the daughter portraits, companion travel/HP display, betrayal/rebirth, all ten composites, all four traps, the two-phase Warden, and the one-time reward. The Warden simulation defeat cutoff preserved original progress.
+The debug SWF was rebuilt with Apache Flex 4.16.1 and Player API 32.0, then played in Ruffle 0.8.0. The Zenni Scenario Validation screen rendered five readable PASS results. The manual run also covered All Unlocks, all four daughter portraits, companion travel and HP display, betrayal/rebirth, all six lower-lab investigations, the one-time inspection gift, Final Integration, all ten composites, all four traps, both Warden phases, and the one-time reward. The Warden simulation defeat cutoff preserved original progress.
 
-Some ordinary progression branches remain unplayed: all four complete sample routes, every maintenance project and final integration, every Zenni combat action, the successful simulation victory path, and the post-meeting speed-gated phylactery escape. Physical Android installation and save transfer were not tested. See [the manual playtest checklist](docs/zenni-hollow-star/TESTING.md).
+Ordinary acquisition and full progression through the four sample lineage routes, every Zenni combat action, the successful simulation victory path, and the speed-gated phylactery escape remain unplayed. Physical Android installation and save transfer were not tested. See [the manual playtest checklist](docs/zenni-hollow-star/TESTING.md).
 
 ## Build and packaging
 
