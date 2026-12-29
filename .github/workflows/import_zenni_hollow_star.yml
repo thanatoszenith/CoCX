@@ -56,6 +56,7 @@ jobs:
           git config user.name "CoCX contribution import"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A classes res/sprites build.xml lib/zenni_air_stub docs/zenni-hollow-star README_ZENNI_HOLLOWSTAR.md
+          git add -f lib/zenni_air_stub/air-stubs.swc
           git rm -f --ignore-unmatch 'CoCX_Zenni_HollowStar_GitHub_PR_Handoff.zip' 'CoCX_Zenni_HollowStar_Contribution_Debug.swf'
           if ! git diff --cached --quiet; then
             git commit -m "Add Zenni & Hollow Star expansion based on CoCX 0.9a.995"
