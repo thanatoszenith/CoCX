@@ -496,7 +496,7 @@ public class ZenniScene extends BaseContent {
         } else {
             outputText("Zenni brings over four sketches. \"True Dragon, Sphinx, Siren, Manticore. I've been looking for verifiable material from each lineage for years. Not a bone with a merchant's story attached. Something I can prove.\"\n\n");
             if (hasAllSamples()) outputText("Zenni places all four sealed samples beneath the lamp. \"Everything is finally here.\" She folds her lower hands tightly together. \"I could start the final integration now. I want you to see it. But only when we're both ready.\"\n\n");
-            else outputText("She pauses over the sketches you have already helped her complete. \"I have the framework, the wings, the eyes and the limbs. The dragon armor, sphinx senses and manticore venom system are the last integrations. I know it's slow. I won't rush the last step.\"\n\n");
+            else outputText("She pauses over the sketches you have already helped her complete. \"I have the framework, the wings, the eyes and the limbs. The dragon armor, sphinx perception, siren refinement of my senses and voice, and manticore venom system are the last integrations. I know it's slow. I won't rush the last step.\"\n\n");
             outputText("<b>Research:</b> " + sampleStatus() + "\n\n");
         }
         menu(); addButton(0,"Samples",sampleMenu);
