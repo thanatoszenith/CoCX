@@ -50,17 +50,21 @@ public class ZenniScene extends BaseContent {
     // Her field partnership has its own saved state. Zenni does not consume an
     // ordinary companion slot or require any Leadership perk.
     public function isTraveling():Boolean {
-        if (flags[FOLLOWER] == 0 || flags[BETRAYED] > 0) return false;
+        if (flags[BETRAYED] > 0) {
+            clearLegacySlots();
+            return false;
+        }
         // Seamlessly migrate pre-existing saves in which she was assigned to a
         // standard follower slot; free that slot for the original companion.
         if (flags[kFLAGS.PLAYER_COMPANION_0] == "Zenni" ||
             flags[kFLAGS.PLAYER_COMPANION_1] == "Zenni" ||
             flags[kFLAGS.PLAYER_COMPANION_2] == "Zenni" ||
             flags[kFLAGS.PLAYER_COMPANION_3] == "Zenni") {
+            flags[FOLLOWER] = 1;
             flags[kFLAGS.ZENNI_TRAVELING] = 1;
             clearLegacySlots();
         }
-        return flags[kFLAGS.ZENNI_TRAVELING] > 0;
+        return flags[FOLLOWER] > 0 && flags[kFLAGS.ZENNI_TRAVELING] > 0;
     }
 
     private function clearLegacySlots():void {
