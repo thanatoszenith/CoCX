@@ -1,26 +1,22 @@
 # Zenni & The Hollow Star — CoCX 0.9a.995 restoration
 
-Restored debug content for Corruption of Champions Xianxia, **based on the CoCX 0.9a.995 source code**. The content was developed against that specific source snapshot, not the latest upstream master.
+Restored debug content for Corruption of Champions Xianxia, based on the CoCX 0.9a.995 source snapshot.
 
-## Content
+## Included content
 
-- Zenni's Cliffs laboratory, research and sample progression, personal dialogue, shop and combat encounters.
-- Four research samples: True Dragon, Sphinx, Siren, and Manticore. Sample collection raises trust from level 1 to 5.
-- Independent companion behavior, combat actions, survival mechanisms, and a betrayal route.
-- Four accidentally sentient creations: Seraphine, Vespera, Ember, and Frostwhisper.
-- Hollow Star containment annex, ten composite encounters, environmental hazards, a two-phase Warden, and the Hollow Star Concordance reward.
-- Original sprites for Zenni, her daughters, the Hollow Star composites, and the Warden.
+- Zenni's Cliffs laboratory, research and sample progression, dialogue, shop, and combat encounters.
+- Four sample lineages: True Dragon, Sphinx, Siren, and Manticore.
+- Companion travel, independent health, combat actions, camp recovery, soul-anchor rebirth, and betrayal routes.
+- Seraphine, Vespera, Ember, and Frostwhisper using their imported CoCX portraits unchanged.
+- Hollow Star containment annex, ten composite encounters, four traps, two-phase Warden, simulation, and one-time Concordance reward.
+- Debug tools including All Unlocks and the Zenni/Hollow Star test menus.
 
-## Integration and playtest status
+## Playtest status
 
-Zenni-specific scenario testing options are available through the existing debug menu, including sample presets and encounter tests. These are intended for development and should be omitted from a production release if the project maintainers prefer.
+The debug SWF was rebuilt with Apache Flex 4.16.1 and Player API 32.0, then played in Ruffle 0.8.0. The new Zenni Scenario Validation screen rendered five readable PASS results. The manual run also covered All Unlocks, the daughter portraits, companion travel/HP display, betrayal/rebirth, all ten composites, all four traps, the two-phase Warden, and the one-time reward. The Warden simulation defeat cutoff preserved original progress.
 
-The debug SWF compiled with Apache Flex 4.16.1 and Player API 32.0. The All Unlocks button granted 2,141 perks, enabled the combat ability menus, and unlocked the defined achievements. The Hollow Star run cleared all ten composites and used all four force-passage trap routes. The tenth composite completed combat without the previously found null-status failure.
+Some ordinary progression branches remain unplayed: all four complete sample routes, every maintenance project and final integration, every Zenni combat action, the successful simulation victory path, and the post-meeting speed-gated phylactery escape. Physical Android installation and save transfer were not tested. See [the manual playtest checklist](docs/zenni-hollow-star/TESTING.md).
 
-The Warden and its first combat turn loaded. The temporary level 9 test character was defeated before the Warden's two-phase victory and reward path could be checked. The sample branches, lab projects and final integration, companion/death routes, phylactery escape, Warden phases, and save/load behavior still need a full progression pass.
+## Build and packaging
 
-Build with the project's Apache Flex configuration and the required Flash Player libraries. Original game font assets are not redistributed in the contribution package; provide them in their expected source locations when building.
-
-## Scope
-
-Android-specific layout adjustments, fullscreen changes, and unrelated debug shortcuts or mass-unlock controls are not included.
+The source overlay targets CoCX 0.9a.995. The APK keeps the supplied fullscreen behavior. `artifacts/CoCX_0.9a.995_Restoration/` contains the matching debug APK, standalone SWF, and mod-only source ZIP; the source ZIP contains only files added or changed for the mod and its build support, not the complete CoCX source tree.

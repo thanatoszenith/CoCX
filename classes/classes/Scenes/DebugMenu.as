@@ -561,11 +561,11 @@ package classes.Scenes
          outputText("Samples: " + _loc1_ + "/4\n");
          outputText("Appearance state: " + (SceneLib.zenniScene.isPerfected() ? "Perfected" : "Prototype") + (_loc1_ == 4 && !SceneLib.zenniScene.isPerfected() ? " (integration ready)" : "") + "\n");
          outputText("Integration completed: " + flags[kFLAGS.ZENNI_INTEGRATION_COMPLETE] + "\n");
-         outputText("[" + (flags[kFLAGS.ZENNI_BETRAYED] > 0 && flags[kFLAGS.ZENNI_FOLLOWER] > 0 ? "FAIL" : "PASS") + "] A hostile Zenni cannot remain recruited.\n");
-         outputText("[" + (flags[kFLAGS.ZENNI_BETRAYED] > 0 && SceneLib.zenniScene.isTraveling() ? "FAIL" : "PASS") + "] A hostile Zenni cannot accompany you.\n");
-         outputText("[" + (flags[kFLAGS.ZENNI_PHYLACTERY_DESTROYED_PRE_MEETING] > 0 && flags[kFLAGS.ZENNI_BETRAYED] > 0 && flags[kFLAGS.ZENNI_MET] == 0 ? "FAIL" : "PASS") + "] Early phylactery destruction does not trigger retroactive hostility.\n");
-         outputText("[" + (flags[kFLAGS.ZENNI_DRAGON_SPECIAL] > 0 && flags[kFLAGS.ZENNI_EMBER_BLOOD_INGESTED] == 0 ? "FAIL" : "PASS") + "] Ember-specific upgrade requires actual blood history.\n");
-         outputText("[" + (flags[kFLAGS.ZENNI_PHYLACTERY_REVEALED] > 0 && _loc1_ != 4 ? "FAIL" : "PASS") + "] Phylactery mechanics revealed only at final research milestone.\n");
+         outputText("<b>" + (flags[kFLAGS.ZENNI_BETRAYED] > 0 && flags[kFLAGS.ZENNI_FOLLOWER] > 0 ? "FAIL" : "PASS") + "</b> A hostile Zenni cannot remain recruited.\n");
+         outputText("<b>" + (flags[kFLAGS.ZENNI_BETRAYED] > 0 && SceneLib.zenniScene.isTraveling() ? "FAIL" : "PASS") + "</b> A hostile Zenni cannot accompany you.\n");
+         outputText("<b>" + (flags[kFLAGS.ZENNI_PHYLACTERY_DESTROYED_PRE_MEETING] > 0 && flags[kFLAGS.ZENNI_BETRAYED] > 0 && flags[kFLAGS.ZENNI_MET] == 0 ? "FAIL" : "PASS") + "</b> Early phylactery destruction does not trigger retroactive hostility.\n");
+         outputText("<b>" + (flags[kFLAGS.ZENNI_DRAGON_SPECIAL] > 0 && flags[kFLAGS.ZENNI_EMBER_BLOOD_INGESTED] == 0 ? "FAIL" : "PASS") + "</b> Ember-specific upgrade requires actual blood history.\n");
+         outputText("<b>" + (flags[kFLAGS.ZENNI_PHYLACTERY_REVEALED] > 0 && _loc1_ != 4 ? "FAIL" : "PASS") + "</b> Phylactery mechanics revealed only at final research milestone.\n");
          outputText("Combat execution, automatic healing, player save/reload, sprite display and menu navigation: UNTESTED by this logical check.\n\n");
          menu();
          addButton(0,"Back",this.zenniDebugMore);
