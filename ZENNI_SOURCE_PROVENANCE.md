@@ -15,9 +15,16 @@ Unrelated personal debug shortcuts and Android fullscreen/layout changes are out
 
 ## Review and build status
 
-This branch currently contains the **0.9a.995 game baseline**. The Zenni & Hollow Star source overlay and compiled review SWF must be imported and verified before opening the upstream pull request.
+This contribution is prepared against the **CoCX 0.9a.995 source baseline**, not the older master-wip revision.
 
-The standalone SWF is intended as a separate review artifact, not a tracked source file. Build verification of the content must refer to the exact source commit it was compiled from. Interactive gameplay verification remains a separate requirement.
+- Handoff source archive: CoCX_Zenni_HollowStar_GitHub_PR_Handoff.zip
+- Handoff archive SHA-256: 323fc6fdcd71cbb6b78c32384ca938bb1d8566e6e86f7d1273699065ea479dad
+- Contribution debug SWF: CoCX_Zenni_HollowStar_Contribution_Debug.swf
+- Contribution SWF SHA-256: 9c29e52bc5bf37a32f9b01b0cb09b7ccefd1e01a674878fb1c3c08983d14122a
+
+The branch workflow imports the source overlay and stores the compiled SWF as a build artifact, then removes the transfer files from the branch. The SWF is separate from the tracked source tree.
+
+Apache Flex 4.16.1 and Player API 32.0 compiled the review and contribution SWFs. Ruffle 0.8.0 loaded the review title screen and character-creation screen. The test window did not accept keyboard or paste input in the character name field, so interactive gameplay and the debug action remain unverified.
 
 ## Integration guidance
 

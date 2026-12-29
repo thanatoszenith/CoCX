@@ -6,7 +6,7 @@ on:
       - feature/zenni-hollow-star-v0.9a.995
     paths:
       - 'CoCX_Zenni_HollowStar_GitHub_PR_Handoff.zip'
-      - 'CoCX_Zenni_HollowStar_ScorpionTail_Cleanup_Test_Build.swf'
+      - 'CoCX_Zenni_HollowStar_Contribution_Debug.swf'
   workflow_dispatch:
 
 permissions:
@@ -27,25 +27,26 @@ jobs:
         run: |
           set -euo pipefail
           if [ -f 'CoCX_Zenni_HollowStar_GitHub_PR_Handoff.zip' ]; then
-            echo '839b27fb02ed478e65a4dc73c0e756eab5608d95be210b71ecdd00f69e5e60e2  CoCX_Zenni_HollowStar_GitHub_PR_Handoff.zip' | sha256sum -c -
+            echo '323fc6fdcd71cbb6b78c32384ca938bb1d8566e6e86f7d1273699065ea479dad  CoCX_Zenni_HollowStar_GitHub_PR_Handoff.zip' | sha256sum -c -
             test -f classes/classes/CoC.as
             grep -Fq 'v0.9a.995' classes/classes/CoC.as || { echo 'STOP: the base source is not CoCX 0.9a.995'; exit 1; }
             mkdir -p "$RUNNER_TEMP/zenni_overlay"
             unzip -q 'CoCX_Zenni_HollowStar_GitHub_PR_Handoff.zip' 'overlay/*' -d "$RUNNER_TEMP/zenni_overlay"
             test -s "$RUNNER_TEMP/zenni_overlay/overlay/classes/classes/Scenes/NPCs/ZenniScene.as"
-            # Preserve the more current in-repository documentation.
+            # Preserve the repository README and the existing contribution notes.
+            rm -f "$RUNNER_TEMP/zenni_overlay/overlay/README.md"
             rm -f "$RUNNER_TEMP/zenni_overlay/overlay/README_ZENNI_HOLLOWSTAR.md"
             cp -a "$RUNNER_TEMP/zenni_overlay/overlay/." .
           else
             echo 'Source archive not present; processing any supplied review SWF only.'
           fi
 
-      - name: Store compiled review SWF as a build artifact
-        if: ${{ hashFiles('CoCX_Zenni_HollowStar_ScorpionTail_Cleanup_Test_Build.swf') != '' }}
+      - name: Store compiled contribution SWF as a build artifact
+        if: ${{ hashFiles('CoCX_Zenni_HollowStar_Contribution_Debug.swf') != '' }}
         uses: actions/upload-artifact@v4
         with:
-          name: CoCX-0.9a.995-Zenni-Hollow-Star-review-SWF
-          path: 'CoCX_Zenni_HollowStar_ScorpionTail_Cleanup_Test_Build.swf'
+          name: CoCX-0.9a.995-Zenni-Hollow-Star-contribution-debug-SWF
+          path: 'CoCX_Zenni_HollowStar_Contribution_Debug.swf'
           retention-days: 90
 
       - name: Commit imported source and remove transfer files
@@ -54,8 +55,8 @@ jobs:
           set -euo pipefail
           git config user.name "CoCX contribution import"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A classes res/sprites README_ZENNI_HOLLOWSTAR.md
-          git rm -f --ignore-unmatch 'CoCX_Zenni_HollowStar_GitHub_PR_Handoff.zip' 'CoCX_Zenni_HollowStar_ScorpionTail_Cleanup_Test_Build.swf'
+          git add -A classes res/sprites build.xml lib/zenni_air_stub docs/zenni-hollow-star README_ZENNI_HOLLOWSTAR.md
+          git rm -f --ignore-unmatch 'CoCX_Zenni_HollowStar_GitHub_PR_Handoff.zip' 'CoCX_Zenni_HollowStar_Contribution_Debug.swf'
           if ! git diff --cached --quiet; then
             git commit -m "Add Zenni & Hollow Star expansion based on CoCX 0.9a.995"
             git push origin HEAD:feature/zenni-hollow-star-v0.9a.995
