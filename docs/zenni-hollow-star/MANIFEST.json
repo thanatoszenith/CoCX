@@ -1,0 +1,267 @@
+[
+  {
+    "path": "build.xml",
+    "bytes": 6779,
+    "sha256": "5b574e6a0ecd76385284bb149f6eb7098b5675313f0d16f0aa910377cb9c871a"
+  },
+  {
+    "path": "classes/classes/CoC.as",
+    "bytes": 20436,
+    "sha256": "61a3c190c6dd3addafd06193eeaed686c714ba5aeca987106b21de4991190b2e"
+  },
+  {
+    "path": "classes/classes/display/SpriteDb.as",
+    "bytes": 48792,
+    "sha256": "9328a8aae0ff090d59b88636cff5e58a0e19580f2065b8628d40317edfb31706"
+  },
+  {
+    "path": "classes/classes/GlobalFlags/kFLAGS.as",
+    "bytes": 213136,
+    "sha256": "ec3ed73798c77914d30f0422d1a90f4c5584dc732cb5cefd812190c0577f194e"
+  },
+  {
+    "path": "classes/classes/Items/ConsumableLib.as",
+    "bytes": 94276,
+    "sha256": "aaf9f49cdf62d6470e46b21a9a1334f423d624168876a5cf1008a3f727034a07"
+  },
+  {
+    "path": "classes/classes/Items/Consumables/HollowStarConcordance.as",
+    "bytes": 2209,
+    "sha256": "4eb5ebc4f3ee07cffa23905a4c0e454e4f45ecac3c9b597e8179d0e6ce803a59"
+  },
+  {
+    "path": "classes/classes/MainViewManager.as",
+    "bytes": 10553,
+    "sha256": "74bfafb0ac692fad4f8ab8bf9f35e59a305470d18a71860b0f9f9f3e18d1dc43"
+  },
+  {
+    "path": "classes/classes/Monster.as",
+    "bytes": 325874,
+    "sha256": "005744a70edbcc93b6d37a32578ccd1c734e6bdcd5995767793b37953d91e3f8"
+  },
+  {
+    "path": "classes/classes/Player.as",
+    "bytes": 582579,
+    "sha256": "91442a72e77959a752365fd4a7e0d74e56b0de6331a35d86f8c027c4c18983ba"
+  },
+  {
+    "path": "classes/classes/PlayerController.as",
+    "bytes": 8651,
+    "sha256": "50e24c89ec9b9d022c4c69603bb5d3388fbdeb0ee6893fdafe023b56c7567a3d"
+  },
+  {
+    "path": "classes/classes/PlayerInfo.as",
+    "bytes": 264629,
+    "sha256": "2b25154cf7ef3ce9020537883d864be1d83cadcf73afdabdb91910ffe4adad11"
+  },
+  {
+    "path": "classes/classes/Scenes/Areas/Cliffs.as",
+    "bytes": 6910,
+    "sha256": "04dc2cf503670ca781397558ddd6ca9573de95d4f63654b9d28a6e185301a3b9"
+  },
+  {
+    "path": "classes/classes/Scenes/Camp.as",
+    "bytes": 453870,
+    "sha256": "c97dbf8a266411ca15a462ac89f1ebb84d777e8c19f7bc49e5af27148d3839e1"
+  },
+  {
+    "path": "classes/classes/Scenes/Combat/Combat.as",
+    "bytes": 1660790,
+    "sha256": "e21edc7a8fa80acf43cda098d7e98c3279b069c05fc1b417bd737468cb118fb5"
+  },
+  {
+    "path": "classes/classes/Scenes/Combat/CombatFollowersActions.as",
+    "bytes": 122647,
+    "sha256": "02eedf5970374897b5f0ac03c0337f4bc52eb7169a186b0d6ffe675fd73a5c1f"
+  },
+  {
+    "path": "classes/classes/Scenes/Combat/CombatUI.as",
+    "bytes": 114213,
+    "sha256": "c88b2347f858f7c7d1b36d1b960355174e0cc8fe7a8b56985715c1690cf250c6"
+  },
+  {
+    "path": "classes/classes/Scenes/DebugMenu.as",
+    "bytes": 90747,
+    "sha256": "703f9755c4b841af9fb09f3d53da4a3a862303fe453629030cc7cd6775d8cb3a"
+  },
+  {
+    "path": "classes/classes/Scenes/NPCs/EmberScene.as",
+    "bytes": 494895,
+    "sha256": "1e6308bf0e0a9499834e5a2c15167352240879113874247b6852ba491512b56f"
+  },
+  {
+    "path": "classes/classes/Scenes/NPCs/ZenniBoss.as",
+    "bytes": 31973,
+    "sha256": "62afde21f18a92e99439aca5fdfb6afb0c71947e7218f508c42213d9266f8f9d"
+  },
+  {
+    "path": "classes/classes/Scenes/NPCs/ZenniCombatEffects.as",
+    "bytes": 10166,
+    "sha256": "3cc9f013eea0daf18ac9a05c06b1791b1eb3552989f54fe5c3279402b6844fca"
+  },
+  {
+    "path": "classes/classes/Scenes/NPCs/ZenniCompanionCombat.as",
+    "bytes": 23832,
+    "sha256": "202b9b9f8a302aa1db7915dffc26cd10e4e3ca16ed9f3ca141e9f5e41830e309"
+  },
+  {
+    "path": "classes/classes/Scenes/NPCs/ZenniComposite.as",
+    "bytes": 26484,
+    "sha256": "04bff91954cfbffe580507c5802ae84c5d20b5aa51c5b1e3933ac95d69f988ea"
+  },
+  {
+    "path": "classes/classes/Scenes/NPCs/ZenniScaling.as",
+    "bytes": 1273,
+    "sha256": "5e352f8e179852eb261a8f091427c307457a11ace30afd17287c79ec7d834821"
+  },
+  {
+    "path": "classes/classes/Scenes/NPCs/ZenniScene.as",
+    "bytes": 180937,
+    "sha256": "e730b35dca7cb17ba8257be70f6b76da77ae2c1d65f9df85ac4a98cb57761413"
+  },
+  {
+    "path": "classes/classes/Scenes/SceneLib.as",
+    "bytes": 22312,
+    "sha256": "0554b4981ecac1f360e1a99adb0b5ec0d9bea5dddf15f5c73a941b30efb3c936"
+  },
+  {
+    "path": "classes/classes/StatusEffects.as",
+    "bytes": 155880,
+    "sha256": "7e97367cf77fe65ab20a9b68a0de4e7ba7a77b8221cc4b74a32a7f498a272a11"
+  },
+  {
+    "path": "classes/coc/view/MainView.as",
+    "bytes": 31112,
+    "sha256": "e25a724b6117f3be0d649fa66cc2bb2f9be2ad202a7fd4f01b0dc588acefd0ea"
+  },
+  {
+    "path": "classes/coc/view/ZenniStatusView.as",
+    "bytes": 1531,
+    "sha256": "ca7a4737fd7f8bed9ffad72b226ccbdbaefce422f69492f80c7835d0821d60f8"
+  },
+  {
+    "path": "docs/zenni-hollow-star/BUILD.md",
+    "bytes": 851,
+    "sha256": "94af02e3c40f71942fa83548fe7df6501ceeb50c61d3e956f06ed9bbaf44fdb0"
+  },
+  {
+    "path": "docs/zenni-hollow-star/CHANGED_FILES.md",
+    "bytes": 2583,
+    "sha256": "3694f12264985923c85b002f211a9c523c887a21d82d50d0ecb3e0b7d18d20e2"
+  },
+  {
+    "path": "docs/zenni-hollow-star/FEATURE_SUMMARY.md",
+    "bytes": 1745,
+    "sha256": "05319264081804a2785297c7bc858d448fd5222f745783011c8141be5624e565"
+  },
+  {
+    "path": "docs/zenni-hollow-star/SPRITES.md",
+    "bytes": 1098,
+    "sha256": "483dad2bad95aa8c121a7aa36fcc4ae6e00c6b33107e11ea96c9f4941c856dc8"
+  },
+  {
+    "path": "docs/zenni-hollow-star/SPRITESHEET.png",
+    "bytes": 388947,
+    "sha256": "5d5688ed515c8a72d491c14fa5167667d19fb3365aff566bbe8c30b0f060d19c"
+  },
+  {
+    "path": "docs/zenni-hollow-star/TESTING.md",
+    "bytes": 1319,
+    "sha256": "46c448eb3bfaf7b4e07bd418e395bfc29ad7f8315e3fbc13a2f9c1ee0b4e9ef0"
+  },
+  {
+    "path": "lib/zenni_air_stub/air-stubs.swc",
+    "bytes": 2866,
+    "sha256": "29b697e8507f47227ba31e2113c53c586df5feec4c65c83794309385402040c0"
+  },
+  {
+    "path": "res/sprites/hollowstar_basalt_brood.png",
+    "bytes": 15540,
+    "sha256": "84b2b034de5d684939844189a490b3360c3227c07919980f289b2534754ecf2c"
+  },
+  {
+    "path": "res/sprites/hollowstar_bramblemaw_amalgam.png",
+    "bytes": 13528,
+    "sha256": "8bdfa4781cd3b4a49b6f67562a9bc098aba32aa1dc143f940c2aa22aaf55a781"
+  },
+  {
+    "path": "res/sprites/hollowstar_brineknuckle_amalgam.png",
+    "bytes": 13350,
+    "sha256": "208db14ea400e4f9d33b015c3ef2333fbc7a7aa71a2532ecaee86c61075cdfb4"
+  },
+  {
+    "path": "res/sprites/hollowstar_cinderhook_amalgam.png",
+    "bytes": 10990,
+    "sha256": "3cbad067986bdefcca28516a820b3c321c74f8f1bea0880766093cf8f1b45aaa"
+  },
+  {
+    "path": "res/sprites/hollowstar_glassjaw_amalgam.png",
+    "bytes": 11919,
+    "sha256": "542d0e41cb349bd5506d2339479cfa92d721259bf5609e6f49fef2dd7b69fa6d"
+  },
+  {
+    "path": "res/sprites/hollowstar_glassscale_stalker.png",
+    "bytes": 12556,
+    "sha256": "a07823c80eabd9e9e3d81f4ad348fb13f682e40cbcc2c2b823636cbe882ea146"
+  },
+  {
+    "path": "res/sprites/hollowstar_hollow_husk.png",
+    "bytes": 13719,
+    "sha256": "e9618e2675beac0515f29a92b0a0b3efe74dfed93e85e0af02dd7f2c87209bfb"
+  },
+  {
+    "path": "res/sprites/hollowstar_mirewing_amalgam.png",
+    "bytes": 11593,
+    "sha256": "8291ed01e9a600fa5dace90fbfdf66026417065d3fc766c0e64ed969c119e5c1"
+  },
+  {
+    "path": "res/sprites/hollowstar_siltmaw_coil.png",
+    "bytes": 14010,
+    "sha256": "742f50840463aa22cf6533ad3e3093b228c46ce9a3e5a7945be6a40ccc8feadc"
+  },
+  {
+    "path": "res/sprites/hollowstar_thundercoil_mass.png",
+    "bytes": 20796,
+    "sha256": "cd4a4a45a306937f9836c155ef221cf9bd47b0d4c62324725c3f5615a56b6fc0"
+  },
+  {
+    "path": "res/sprites/hollowstar_warden_phase1.png",
+    "bytes": 18522,
+    "sha256": "378f4f57098f71e820f674b56e6abeb4177a989d08e05850e2c3ebf6e49ae5a9"
+  },
+  {
+    "path": "res/sprites/hollowstar_warden_phase2.png",
+    "bytes": 43428,
+    "sha256": "768b08e4043ee4fcfb3cb21dd94e6765f57c523d2ca6679b8a817f5c9732cac0"
+  },
+  {
+    "path": "res/sprites/zenni-ember.png",
+    "bytes": 11239,
+    "sha256": "40cf55d6ae3ad3db08c41bf7a0f1d71ffbe3cf3fe7334bccd7cfc037e26d6a28"
+  },
+  {
+    "path": "res/sprites/zenni-frostwhisper.png",
+    "bytes": 11278,
+    "sha256": "cd6b50d8690667dbb98df15439dc8d3e72d83893f2a18d6038655430b7952d39"
+  },
+  {
+    "path": "res/sprites/zenni-perfected.png",
+    "bytes": 40243,
+    "sha256": "9eac420947e97f01938fd9cdc41fd7057b4f744ac53597f56065fded93dcdbb7"
+  },
+  {
+    "path": "res/sprites/zenni-prototype.png",
+    "bytes": 18226,
+    "sha256": "607f083ed5169cd33285850ce09645d5d60c42bb9665897658b792f0d028454b"
+  },
+  {
+    "path": "res/sprites/zenni-seraphine.png",
+    "bytes": 11244,
+    "sha256": "fe6a040fad21d62efaab8a1fc78e5be14db0dafc4a723481ad634c891b572e2e"
+  },
+  {
+    "path": "res/sprites/zenni-vespera.png",
+    "bytes": 11263,
+    "sha256": "175e958cd9a482914c67f60b5252c82c2cc96e5679cf10113d185cb8d1deb309"
+  }
+]

@@ -305,6 +305,7 @@ public final class ConsumableLib extends AlchemyLib
 		public const H_PILL:Consumable        = new HealPill();
 		public const HAPILL_: Consumable = mk("HAPill", "Huge Angry Pill", "a huge angry pill", 700, "A huge pill that's guaranteed to makes you more angry.", m.hugeangrypill);
 		public const HM_FRAG:HollowMaskFrag	  = new HollowMaskFrag();
+		public const HS_CONC:HollowStarConcordance = new HollowStarConcordance();
 		public const HRBCNT:Consumable        = new HerbalContraceptive();
 		public const INCOINS: Consumable = mk("IncOIns", "IncenOfIns", "an incense of Insight", 15, "These sticks, when burned, are rumored to fill an area with an incense that allows for deep meditation and granting greater insight.", m.incenseOfInsight);
 		public const ICICLE_:Consumable       = new IceShard();

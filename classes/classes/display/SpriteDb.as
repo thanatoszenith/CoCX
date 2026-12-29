@@ -9,6 +9,46 @@ import flash.display.Bitmap;
 import flash.display.BitmapData;
 
 public class SpriteDb {
+	// Zenni's in-world composite anatomy: paired state sprites fitted to the 224x224 portrait.
+	// They are embedded as separate states so the scene can swap appearance only
+	// after all four rare-sample flags have been recorded.
+	[Embed(source="../../../res/sprites/zenni-prototype.png")]
+	public static var s_zenniPrototype:Class;
+	[Embed(source="../../../res/sprites/zenni-perfected.png")]
+	public static var s_zenniPerfected:Class;
+	[Embed(source="../../../res/sprites/zenni-seraphine.png")]
+	public static var s_zenniSeraphine:Class;
+	[Embed(source="../../../res/sprites/zenni-vespera.png")]
+	public static var s_zenniVespera:Class;
+	[Embed(source="../../../res/sprites/zenni-ember.png")]
+	public static var s_zenniEmber:Class;
+	[Embed(source="../../../res/sprites/zenni-frostwhisper.png")]
+	public static var s_zenniFrostwhisper:Class;
+	// Hollow Star: ten composite forms plus two reconstitution phases for the Warden.
+	[Embed(source="../../../res/sprites/hollowstar_glassjaw_amalgam.png")]
+	public static var s_hollowStarGlassjaw:Class;
+	[Embed(source="../../../res/sprites/hollowstar_mirewing_amalgam.png")]
+	public static var s_hollowStarMirewing:Class;
+	[Embed(source="../../../res/sprites/hollowstar_basalt_brood.png")]
+	public static var s_hollowStarBasaltBrood:Class;
+	[Embed(source="../../../res/sprites/hollowstar_bramblemaw_amalgam.png")]
+	public static var s_hollowStarBramblemaw:Class;
+	[Embed(source="../../../res/sprites/hollowstar_brineknuckle_amalgam.png")]
+	public static var s_hollowStarBrineknuckle:Class;
+	[Embed(source="../../../res/sprites/hollowstar_cinderhook_amalgam.png")]
+	public static var s_hollowStarCinderhook:Class;
+	[Embed(source="../../../res/sprites/hollowstar_glassscale_stalker.png")]
+	public static var s_hollowStarGlassscale:Class;
+	[Embed(source="../../../res/sprites/hollowstar_hollow_husk.png")]
+	public static var s_hollowStarHollowHusk:Class;
+	[Embed(source="../../../res/sprites/hollowstar_siltmaw_coil.png")]
+	public static var s_hollowStarSiltmaw:Class;
+	[Embed(source="../../../res/sprites/hollowstar_thundercoil_mass.png")]
+	public static var s_hollowStarThundercoil:Class;
+	[Embed(source="../../../res/sprites/hollowstar_warden_phase1.png")]
+	public static var s_hollowStarWardenPhase1:Class;
+	[Embed(source="../../../res/sprites/hollowstar_warden_phase2.png")]
+	public static var s_hollowStarWardenPhase2:Class;
 	public function SpriteDb() {
 	}
 
