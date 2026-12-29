@@ -1,0 +1,34 @@
+name: Zenni and Hollow Star regressions
+
+on:
+  push:
+    branches:
+      - feature/zenni-hollow-star-reviewed-20261228
+  pull_request:
+    paths:
+      - '.github/workflows/zenni-hollow-star-regressions.yml'
+      - 'classes/classes/Scenes/NPCs/Zenni*.as'
+      - 'classes/classes/Scenes/NPCs/HollowStar*.as'
+      - 'classes/classes/Scenes/Combat/**'
+      - 'classes/classes/GlobalFlags/kFLAGS.as'
+      - 'classes/classes/Scenes/Dungeons/**'
+      - 'classes/classes/display/SpriteDb.as'
+      - 'res/sprites/zenni-*.png'
+      - 'res/sprites/hollow-*.png'
+      - 'res/sprites/warden-*.png'
+      - 'tests/zenni_hollow_star_*.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  static-content-checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate content, progression, and native sprite dimensions
+        run: python3 tests/zenni_hollow_star_regression.py
+      - name: Validate encounter text and battle lifecycle
+        run: python3 tests/zenni_hollow_star_continuation_checks.py

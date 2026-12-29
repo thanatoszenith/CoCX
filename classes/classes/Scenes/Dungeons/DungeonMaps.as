@@ -765,6 +765,29 @@ public class DungeonMaps extends DungeonAbstractContent
 					'L': SceneLib.d3.unlockedThroneRoom() ? "|": "L"
 				}; }
 			),
+
+            new DungeonMap("Hollow Star Containment Annex", [
+                "[a]—[b]—[c]",
+                "         | ",
+                "[f]—[e]—[d]",
+                " |         ",
+                "[g]—[h]—[i]",
+                "         | ",
+                "[l]—[k]—[j]"
+            ], {
+                'a': DUNGEON_HOLLOW_STAR_01,
+                'b': DUNGEON_HOLLOW_STAR_02,
+                'c': DUNGEON_HOLLOW_STAR_03,
+                'd': DUNGEON_HOLLOW_STAR_04,
+                'e': DUNGEON_HOLLOW_STAR_05,
+                'f': DUNGEON_HOLLOW_STAR_06,
+                'g': DUNGEON_HOLLOW_STAR_07,
+                'h': DUNGEON_HOLLOW_STAR_08,
+                'i': DUNGEON_HOLLOW_STAR_09,
+                'j': DUNGEON_HOLLOW_STAR_10,
+                'k': DUNGEON_HOLLOW_STAR_11,
+                'l': DUNGEON_HOLLOW_STAR_12
+            }),
 		];
 
         //not sure if it's still needed, but I'll leave it there

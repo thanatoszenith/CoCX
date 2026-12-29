@@ -28,6 +28,9 @@ public class PlayerController extends BaseContent {
 		var healingFromHealer:Number = 1;
 		if (changeNum == 0) return 0;
 		if (changeNum > 0 && player.HP >= maxOverHPCW() && !stillness) changeNum = 0;
+        // Zenni's specific regeneration inhibitor: temporary, combat-only half healing.
+        // Other healing rules and non-Zenni encounters are unchanged.
+        if (changeNum > 0 && CoC.instance.inCombat && player.hasStatusEffect(StatusEffects.RegenInhibitor)) changeNum *= .5;
 		if (changeNum > 0) {
 			//Increase by 20%!
 			if (player.hasPerk(PerkLib.HistoryHealer) || player.hasPerk(PerkLib.PastLifeHealer)) {

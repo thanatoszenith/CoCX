@@ -9,6 +9,9 @@ import classes.Races;
 import classes.GlobalFlags.kFLAGS;
 import classes.IMutations.IMutationsLib;
 import classes.Scenes.SceneLib;
+import classes.Scenes.NPCs.ZenniBoss;
+import classes.Scenes.NPCs.ZenniCombatEffects;
+import classes.Scenes.NPCs.ZenniScaling;
 import classes.Scenes.NPCs.TyrantiaFollower;
 import classes.PerkLib;
 import classes.Scenes.Combat.CombatAbilities;
@@ -64,6 +67,139 @@ import classes.StatusEffects.VampireThirstEffect;
 			else return false;
 		}
 		
+        /**
+         * Zenni acts through the regular companion-action turn, not a passive flag.
+         * Her effects are calculated against the current monster; samples refine
+         * her attack options; the scorpion tail only exists after integration.
+         */
+        private function partyInDanger():Boolean {
+            return SceneLib.zenniScene.partyHP() < SceneLib.zenniScene.partyMaxHP() * .32;
+        }
+
+        /** Automatic independent Zenni action, only when player has chosen auto mode. */
+        public function zenniCombatActions():void {
+            if (monster is ZenniBoss || !SceneLib.zenniScene.isTraveling() || !SceneLib.zenniScene.partyAlive()) return;
+            var perfect:Boolean = SceneLib.zenniScene.isPerfected();
+            if (perfect && flags[kFLAGS.ZENNI_PARTY_PANDORA_USED] == 0) {
+                zenniCombatAction(7);
+                return; // Pandora takes the opening turn, not an extra attack.
+            }
+            var choice:int = rand(7);
+            if (partyInDanger()) choice=5;
+            else if (player.HP > 0 && player.HP < player.maxHP()*.45) choice=5;
+            else if (monster.monsterIsPoisoned() || monster.monsterIsBleeding()) choice=0;
+            else if (monster.hasStatusEffect(StatusEffects.BurnDoT) && perfect) choice=6;
+            zenniCombatAction(choice);
+        }
+
+        /** One chosen independent action, shared by the manual and automatic modes. */
+        public function zenniCombatAction(choice:int):void {
+            if (monster is ZenniBoss || !SceneLib.zenniScene.isTraveling() || !SceneLib.zenniScene.partyAlive()) return;
+            var perfect:Boolean = SceneLib.zenniScene.isPerfected();
+            if (choice == 7) {
+                if (!perfect || flags[kFLAGS.ZENNI_PARTY_PANDORA_USED] != 0) return;
+                flags[kFLAGS.ZENNI_PARTY_PANDORA_USED] = 1;
+                outputText("Zenni's six eyes flare in sequence as fire gathers along her wings, her voice finds a cutting resonance, and a mist of toxins spreads. \"Pandora's Genesis.\" ");
+                ZenniCombatEffects.pandoraMonster(monster);
+                outputText("\n\n");
+                return;
+            }
+            // Manual commands beyond the seven automatic techniques. They never
+            // route through the auto-heal decision tree and consume one turn.
+            if (choice == 8) {
+                var guardHeal:Number = SceneLib.zenniScene.healParty(
+                    SceneLib.zenniScene.partyMaxHP() * (perfect ? .16 : .10));
+                flags[kFLAGS.ZENNI_PARTY_GUARD] = 1;
+                outputText("Zenni steadies herself, restores " + guardHeal +
+                    " health, and positions her wings to intercept the next blow.\n\n");
+                return;
+            }
+            if (choice == 9) {
+                var healPC:Number = Math.max(0, Math.min(player.maxHP() - player.HP,
+                    Math.round(player.maxHP() * (perfect ? .12 : .08))));
+                player.HP += healPC;
+                outputText("Zenni dresses your wounds with a concentrated restorative mixture. You recover " +
+                    healPC + " health.\n\n");
+                return;
+            }
+            if (choice < 0 || choice > 6) return;
+            // Rare samples do not enhance her attacks until Final Integration.
+            // Power scales independently of all player Leadership/Motivation perks.
+            var power:Number=ZenniScaling.scale(perfect ? 380 : 225, player.level, perfect);
+            if (choice == 0) {
+                outputText("Zenni's four clawed hands slash in staggered arcs while her wings buffet [themonster]. ");
+                doMinionPhysDamage(power*.85,true,true);
+                if (monster.HP>monster.minHP()) ZenniCombatEffects.attemptMonster(monster,1,perfect?60:35);
+                if (monster.HP>monster.minHP()) doMinionFireDamage(power*.20,true,true);
+            } else if (choice == 1) {
+                outputText(perfect ? "Zenni's oversized scorpion stinger punctures [themonster]'s guard, releasing engineered venom. " :
+                    "Zenni draws two poisoned claws across [themonster]'s guard, delivering an experimental solution. ");
+                doMinionPhysDamage(power*.65,true,true);
+                if (monster.HP>monster.minHP()) doMinionPoisonDamage(power*.25,true,true);
+                if (monster.HP>monster.minHP()) doMinionAcidDamage(power*.20,true,true);
+                if (monster.HP>monster.minHP()) ZenniCombatEffects.attemptMonster(monster,perfect?9:0,perfect?65:45);
+            } else if (choice == 2) {
+                outputText(perfect ? "Zenni unleashes a sweeping blaze threaded with biting ice and forked lightning. " :
+                    "Zenni sweeps incandescent flame and heated wind toward [themonster]. ");
+                doMinionFireDamage(power*.50,true,true);
+                if (perfect && monster.HP>monster.minHP()) {
+                    doMinionIceDamage(power*.24,true,true);
+                    doMinionLightningDamage(power*.24,true,true);
+                    ZenniCombatEffects.attemptMonster(monster,4,40);
+                }
+                if (monster.HP>monster.minHP()) ZenniCombatEffects.attemptMonster(monster,2,perfect?65:45);
+            } else if (choice == 3) {
+                outputText(perfect ? "Zenni layers an unnervingly high note into a carefully tuned harmonic. " :
+                    "Zenni's engineered throat organ releases a vibrating acoustic pulse. ");
+                doMinionPhysDamage(power*.45,true,true);
+                if (perfect && monster.HP>monster.minHP()) {
+                    doMinionPsychicDamage(power*.25,true,true);
+                    ZenniCombatEffects.attemptMonster(monster,6,40);
+                    ZenniCombatEffects.attemptMonster(monster,7,40);
+                }
+            } else if (choice == 4) {
+                outputText(perfect ? "Her six eyes focus together, mineralizing rays crossing through [themonster]'s stance. " :
+                    "Zenni follows [themonster]'s movements with six independent eyes, pinpointing a weakness. ");
+                if (perfect) {
+                    doMinionPsychicDamage(power*.35,true,true);
+                    ZenniCombatEffects.attemptMonster(monster,10,25);
+                } else ZenniCombatEffects.attemptMonster(monster,12,50);
+            } else if (choice == 5) {
+                if (partyInDanger() || player.HP >= player.maxHP()) {
+                    var recovered:Number=SceneLib.zenniScene.healParty(SceneLib.zenniScene.partyMaxHP()*(perfect?.16:.10));
+                    flags[kFLAGS.ZENNI_PARTY_GUARD]=1;
+                    outputText("Zenni binds her wounds, recovering "+recovered+" health, and raises a wing to defend you. ");
+                } else {
+                    var restore:Number=Math.min(player.maxHP()-player.HP,Math.round(player.maxHP()*(perfect?.12:.08)));
+                    player.HP+=restore;
+                    outputText("Zenni closes your wounds with a carefully prepared regenerative dressing. You recover "+restore+" health. ");
+                }
+            } else {
+                if (perfect) {
+                    outputText("Zenni selects three measured reagents, adjusting them to [themonster]'s injuries. ");
+                    doMinionAcidDamage(power*.30,true,true);
+                    if (monster.monsterIsBleeding()) {
+                        ZenniCombatEffects.attemptMonster(monster,0,70);
+                        ZenniCombatEffects.attemptMonster(monster,3,70);
+                        ZenniCombatEffects.attemptMonster(monster,9,65);
+                    } else {
+                        ZenniCombatEffects.attemptMonster(monster,2,70);
+                        ZenniCombatEffects.attemptMonster(monster,4,65);
+                        ZenniCombatEffects.attemptMonster(monster,8,65);
+                    }
+                } else {
+                    outputText("Zenni mixes two experimental reagents in a flutter of wings. ");
+                    if (rand(100)<15) {outputText("The reaction fizzles early. ");doMinionAcidDamage(power*.05,true,true);}
+                    else {
+                        doMinionAcidDamage(power*.20,true,true);
+                        ZenniCombatEffects.attemptMonster(monster,rand(5),45);
+                        ZenniCombatEffects.attemptMonster(monster,rand(9),45);
+                    }
+                }
+            }
+            outputText("\n\n");
+        }
+
 		public function neisaCombatActions():void {
 			if (player.statusEffectv4(StatusEffects.CombatFollowerNeisa) > 0) {
 				var choice1:Number = rand(20);

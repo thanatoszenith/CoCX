@@ -18,6 +18,7 @@ import classes.Races;
 import classes.Saves;
 import classes.Scenes.Areas.VolcanicCrag.HellcatKasha;
 import classes.Scenes.Dungeons.D3.*;
+import classes.Scenes.NPCs.ZenniBoss;
 import classes.Scenes.SceneLib;
 import classes.StatusEffectClass;
 import classes.StatusEffects;
@@ -477,9 +478,20 @@ public class CombatUI extends BaseCombatContent implements SaveableState {
 		var playerBusy:Boolean = true; //changed to true if 'stupid' allies can help.
 		var customMenu:Boolean = false;
 		//no elses - Simpturn works without 'Next'!
+        // Migrate older Zenni slot assignments before the standard companion
+        // loop executes (including when Simplified Pre-PC Turn is active).
+        SceneLib.zenniScene.isTraveling();
 		if (player.hasStatusEffect(StatusEffects.SimplifiedNonPCTurn))
 			combat.simplifiedPrePCTurn_smart();
-		//SimpTurn also sets some flags so if...Turn functions should return 'false' after it.
+		// Zenni's saved combat mode is separate from the standard follower slots,
+        // Leadership and the favourites editor's unrelated Manual Mode.
+        if (isZenniIndependentTurn()) {
+            var zenniManual:Boolean = SceneLib.zenniScene.isManualCombat();
+            var zenniMenuShown:Boolean = doZenniIndependentTurn();
+            if (zenniManual && zenniMenuShown) return;
+            if (combat.combatIsOver(false)) return;
+        }
+        //SimpTurn also sets some flags so if...Turn functions should return 'false' after it.
 		//Others
 		if (isWispTurn())
 			doWispTurn();
@@ -1239,6 +1251,58 @@ public class CombatUI extends BaseCombatContent implements SaveableState {
 				addButton(0, "Next", combatMenu, false);
 			}
 		}
+    }
+
+    private function isZenniIndependentTurn():Boolean {
+        return SceneLib.zenniScene.isTraveling() &&
+            SceneLib.zenniScene.partyAlive() &&
+            !(monster is ZenniBoss) &&
+            monster.HP > monster.minHP() &&
+            flags[kFLAGS.ZENNI_TURN_ACTED] == 0;
+    }
+
+    private function doZenniIndependentTurn():Boolean {
+        // Mark acted before opening any menu, even if she cannot act.
+        flags[kFLAGS.ZENNI_TURN_ACTED] = 1;
+        if (!monster.preCompanionSeal("Zenni")) return false;
+        SceneLib.zenniScene.beginPartyTurn();
+        if (SceneLib.zenniScene.isManualCombat()) {
+            showZenniManualTurn();
+            return true;
+        } else {
+            combat.comfoll.zenniCombatActions();
+            monster.postCompanionAction();
+            return false;
+        }
+    }
+
+    private function showZenniManualTurn():void {
+        outputText("<b>Zenni awaits your orders.</b> Her health: " +
+            Math.round(SceneLib.zenniScene.partyHP()) + "/" +
+            Math.round(SceneLib.zenniScene.partyMaxHP()) +
+            ". Choose one action; your turn follows.\n\n");
+        menu();
+        addButton(0, "Claws", executeZenniManualTurn, 0).hint("Four claw swipes with a follow-up blast.");
+        addButton(1, "Venom", executeZenniManualTurn, 1).hint("Poisonous claws or scorpion stinger and toxic reagents.");
+        addButton(2, "Elements", executeZenniManualTurn, 2).hint("A blaze, enhanced with additional effects after perfection.");
+        addButton(3, "Harmonic", executeZenniManualTurn, 3).hint("An acoustic pulse with disruptive effects.");
+        addButton(4, "Six Eyes", executeZenniManualTurn, 4).hint("Expose a weakness or release her perfected gaze.");
+        addButton(5, "Guard", executeZenniManualTurn, 8).hint("Regenerate Zenni's HP and intercept the next attack.");
+        addButton(6, "Treat PC", executeZenniManualTurn, 9).hint("Heal the player directly without making an automatic target choice.");
+        addButton(7, "Reagents", executeZenniManualTurn, 6).hint("Apply an experimental cocktail of effects.");
+        addButton(8, "Triage", executeZenniManualTurn, 5).hint("Let Zenni choose which of you needs urgent medical care.");
+        if (SceneLib.zenniScene.isPerfected() && flags[kFLAGS.ZENNI_PARTY_PANDORA_USED] == 0)
+            addButton(9, "Pandora", executeZenniManualTurn, 7).hint("Once per battle; consumes her turn.");
+    }
+
+    private function executeZenniManualTurn(choice:int):void {
+        clearOutput();
+        outputText("<b>Zenni acts:</b> ");
+        combat.comfoll.zenniCombatAction(choice);
+        monster.postCompanionAction();
+        if (combat.combatIsOver(false)) return;
+        menu();
+        addButton(0, "Next", combatMenu, false).hint("Continue to your allies and your turn.");
     }
 
 	public function isCompanionTurn(num:int):Boolean {

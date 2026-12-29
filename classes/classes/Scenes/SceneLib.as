@@ -156,6 +156,8 @@ public class SceneLib {
 
     public static var ceaniScene:CeaniScene = new CeaniScene();
 
+    public static var zenniScene:ZenniScene = new ZenniScene();
+
     public static var dianaScene:DianaFollower = new DianaFollower();
 
     public static var dinahScene:DinahFollower = new DinahFollower();

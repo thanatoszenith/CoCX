@@ -288,5 +288,19 @@ public class DungeonAbstractContent extends BaseContent
     public static const DUNGEON_RIVER_FLOOR_06_ROOM_04:int = 249;
     public static const DUNGEON_RIVER_FLOOR_06_ROOM_05:int = 250;
     public static const DUNGEON_RIVER_FLOOR_06_ROOM_06:int = 251;
+
+    public static const DUNGEON_HOLLOW_STAR_01:int = 252;
+    public static const DUNGEON_HOLLOW_STAR_02:int = 253;
+    public static const DUNGEON_HOLLOW_STAR_03:int = 254;
+    public static const DUNGEON_HOLLOW_STAR_04:int = 255;
+    public static const DUNGEON_HOLLOW_STAR_05:int = 256;
+    public static const DUNGEON_HOLLOW_STAR_06:int = 257;
+    public static const DUNGEON_HOLLOW_STAR_07:int = 258;
+    public static const DUNGEON_HOLLOW_STAR_08:int = 259;
+    public static const DUNGEON_HOLLOW_STAR_09:int = 260;
+    public static const DUNGEON_HOLLOW_STAR_10:int = 261;
+    public static const DUNGEON_HOLLOW_STAR_11:int = 262;
+    public static const DUNGEON_HOLLOW_STAR_12:int = 263;
+
 }
 }

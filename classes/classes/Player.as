@@ -3309,6 +3309,12 @@ use namespace CoC;
 			if (hasPerk(PerkLib.AlteredAnima) && cor >= 20) damage *= (1 - (0.05 * Math.round((cor - 10) / 20)));
 			//Round
 			damage = Math.round(damage);
+            // Dedicated Zenni ally can intercept a portion of attacks while traveling.
+            // Hook applies ONLY to Zenni's active party state, never to other followers.
+            if (CoC.instance.inCombat && SceneLib.combat.zenniEnemyAction && SceneLib.zenniScene.isTraveling()) {
+                damage = SceneLib.zenniScene.redirectPartyDamage(damage, damagetype);
+            }
+
 			// we return "1 damage received" if it is in (0..1) but deduce no HP
 			var returnDamage:int = (damage>0 && damage<1)?1:damage;
 			if (damage>0){

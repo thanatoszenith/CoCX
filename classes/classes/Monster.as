@@ -2273,6 +2273,7 @@ import flash.utils.getQualifiedClassName;
 
 		public function monsterIsBleeding():Boolean {
 			var effects:Array = [
+                StatusEffects.ZenniBloodLoss,
 				StatusEffects.KamaitachiBleed,
 				StatusEffects.Hemorrhage,
 				StatusEffects.SharkBiteBleed,
@@ -4246,6 +4247,17 @@ import flash.utils.getQualifiedClassName;
 				SceneLib.combat.CommasForDigits(store13);
 				outputText("[pg]");
 			}
+            if (hasStatusEffect(StatusEffects.ZenniBloodLoss)) {
+                addStatusValue(StatusEffects.ZenniBloodLoss,1,-1);
+                if (statusEffectv1(StatusEffects.ZenniBloodLoss) <= 0) removeStatusEffect(StatusEffects.ZenniBloodLoss);
+                else {
+                    var zenniBleedDamage:Number = Math.max(1,Math.round(maxHP()*.025));
+                    takePhysDamage(zenniBleedDamage);
+                    EngineCore.outputText(plural ? "[Themonster] bleed from Zenni's claw wounds. " : "[Themonster] bleeds from Zenni's claw wounds. ");
+                    SceneLib.combat.CommasForDigits(zenniBleedDamage);
+                    EngineCore.outputText("\n\n");
+                }
+            }
 			if(hasStatusEffect(StatusEffects.GoreBleed)) {
 				//Countdown to heal
 				if (hasPerk(PerkLib.EnemyFleshConstructType)) addStatusValue(StatusEffects.GoreBleed, 1, -2);

@@ -3009,6 +3009,79 @@ public static const LUST_STATBAR_PERCENTAGE:int                                 
 public static const WRATH_STATBAR_PERCENTAGE:int                                   	= 3001; //Wrath bars show a percentage rather than the core number
 public static const CHARVIEWER_MODEL:int                                   			= 3002; //0 is old charviewer model, 1 is new one
 
+// Zenni Perfected Chimera flags. Retired save slots 3009, 3016, 3017, and 3018
+// are intentionally never reused; older saves may contain values there.
+public static const ZENNI_MET:int = 3003;
+public static const ZENNI_SAMPLE_DRAGON:int = 3004;
+public static const ZENNI_SAMPLE_SPHINX:int = 3005;
+public static const ZENNI_SAMPLE_SIREN:int = 3006;
+public static const ZENNI_SAMPLE_MANTICORE:int = 3007;
+public static const ZENNI_EMBER_BLOOD_INGESTED:int = 3008;
+public static const ZENNI_PHYLACTERY_DESTROYED_PRE_MEETING:int = 3010;
+public static const ZENNI_BETRAYED:int = 3011;
+public static const ZENNI_LAB_UNLOCKED:int = 3012;
+public static const ZENNI_HOLLOW_STAR_ENTERED:int = 3013;
+public static const ZENNI_PHYLACTERY_REVEALED:int = 3014;
+public static const ZENNI_FOLLOWER:int = 3015;
+// 3017 was an unused spar-unlock marker; reserve this serialized ID.
+public static const ZENNI_SHOP_STAGE:int = 3019;
+public static const ZENNI_DRAGON_SPECIAL:int = 3020;
+public static const ZENNI_DEBUG_FORCED_MOVE:int = 3021;
+public static const ZENNI_RESEARCH_APPROACH:int = 3022;
+
+// Explorations and hands-on projects in Zenni's lower laboratory. Save-persistent.
+public static const ZENNI_LAB_ARCHIVES:int = 3023;
+public static const ZENNI_LAB_GROWTH_AUDIT:int = 3024;
+public static const ZENNI_LAB_CONTAINMENT:int = 3025;
+public static const ZENNI_LAB_RESONANCE:int = 3026;
+public static const ZENNI_LAB_WORKSHOP:int = 3027;
+public static const ZENNI_LAB_PRESSURE:int = 3028;
+public static const ZENNI_LAB_ARCHIVE_GIFT:int = 3029;
+public static const ZENNI_LAB_WORKSHOP_GIFT:int = 3030;
+public static const ZENNI_TALK_SELF:int = 3031;
+public static const ZENNI_TALK_ETHICS:int = 3032;
+public static const ZENNI_TALK_PURPOSE:int = 3033;
+public static const ZENNI_TALK_EXPERIMENTS:int = 3034;
+public static const ZENNI_TALK_EYES:int = 3035;
+public static const ZENNI_TALK_SURVIVAL:int = 3036;
+public static const ZENNI_TALK_LAB:int = 3037;
+public static const ZENNI_TALK_PLAYER:int = 3038;
+public static const ZENNI_TALK_TRUST:int = 3039;
+public static const ZENNI_TALK_STORY:int = 3040;
+public static const ZENNI_TALK_FIELD:int = 3041;
+public static const ZENNI_TALK_LINEAGES:int = 3042;
+// Zenni's independent follower health and guard state (save-persistent).
+public static const ZENNI_PARTY_HP:int = 3043;
+// 3044 was the removed manual energy resource; its serialized slot remains reserved.
+public static const ZENNI_PARTY_GUARD:int = 3045;
+// 3046-3049 were removed manual-action cooldowns and mode; never reassign these IDs.
+public static const ZENNI_PARTY_INITIALIZED:int = 3050;
+// Dedicated saved travel state and per-round action state (no Leadership/companion slot required).
+// 3051-3052 were removed manual-action cooldowns; never reassign these IDs.
+public static const ZENNI_TRAVELING:int = 3053;
+public static const ZENNI_TURN_ACTED:int = 3054;
+// The four rare samples qualify Zenni for integration; this flag records the finished ritual.
+public static const ZENNI_INTEGRATION_COMPLETE:int = 3055;
+// Zenni v2: saved per-encounter state. IDs appended; never renumber older flags.
+public static const ZENNI_PARTY_PANDORA_USED:int = 3056;
+public static const ZENNI_PARTY_REBIRTH_USED:int = 3057;
+public static const ZENNI_TALK_FAMILY:int = 3058;
+// Vendetta flags appended after all existing Zenni IDs; retired 3060 is not reused.
+public static const ZENNI_SLEEP_AMBUSH_DONE:int = 3059;
+public static const ZENNI_LAB_CONFRONTATIONS:int = 3061;
+// Containment annex progression; never reassign retired Zenni save IDs.
+public static const ZENNI_HOLLOW_STAGE:int = 3062;
+public static const ZENNI_HOLLOW_CONCORDANCE:int = 3063;
+// Rotation counters for the four independent laboratory residents.
+public static const ZENNI_DAUGHTER_SERAPHINE:int = 3064;
+public static const ZENNI_DAUGHTER_VESPERA:int = 3065;
+public static const ZENNI_DAUGHTER_EMBER:int = 3066;
+public static const ZENNI_DAUGHTER_FROSTWHISPER:int = 3067;
+// 0: independent automatic turn; 1: choose each of Zenni's actions manually.
+public static const ZENNI_COMBAT_MODE:int = 3068;
+
+
+
 public static const GLOBAL_FLAGS_ARRAY:Array = [
 	NEW_GAME_PLUS_BONUS_UNLOCKED_HERM,
 	SHOW_SPRITES_FLAG, // moved to settings
