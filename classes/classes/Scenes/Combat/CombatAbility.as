@@ -48,6 +48,8 @@ public class CombatAbility extends BaseCombatContent {
 	 * Array of all abilities.
 	 */
 	public static var Registry:/*CombatAbility*/Array = [];
+	/** Enables every player ability in the local debug build. */
+	public static var debugUnlockAllAbilities:Boolean = false;
 	private static var idCounter:int = 0;
 	
 	/**
@@ -451,6 +453,10 @@ public class CombatAbility extends BaseCombatContent {
 	public function get isKnown():Boolean {
 		throw new Error("Method isKnown() not implemented for ability "+name);
 	}
+
+	public static function isKnownForPlayer(ability:CombatAbility):Boolean {
+		return debugUnlockAllAbilities || ability.isKnown;
+	}
 	
 	/**
 	 * True if this ability can be invoked right now
@@ -460,7 +466,7 @@ public class CombatAbility extends BaseCombatContent {
 	}
 	
 	public function get isKnownAndUsable():Boolean {
-		return isKnown && isUsable;
+		return isKnownForPlayer(this) && isUsable;
 	}
 	
 	public function buttonCallback():void {

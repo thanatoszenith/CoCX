@@ -22,5 +22,7 @@ This contribution is **based on the CoCX 0.9a.995 game source** (the `CoCX_0.9a.
 ## Version provenance and SWF artifact
 - **Source base:** `CoCX_0.9a.995` / `v0.9a.995`, as supplied for this expansion. This is a source-version claim, not a claim that current upstream `master-wip` is unchanged.
 - **Compiled review artifact:** `CoCX_Zenni_HollowStar_ScorpionTail_Cleanup_Test_Build.swf`. It was compiled from the cleaned content source, preserving the upstream in-game version string. Structural SWF checks and static regression checks were completed; interactive gameplay testing remains outstanding.
-- **SWF repository status:** Not uploaded as a binary artifact yet. Add the actual compiled file to a draft GitHub Release or other binary-hosting location once the bytes are transferred.
+- **Restored artifact location:** `artifacts/CoCX_0.9a.995_Restoration/` contains the mod-only source overlay, final ARM64 debug APK, and matching mobile SWF. The APK retains the supplied build's fullscreen behavior.
 - Once published, record the source commit, target upstream source revision, SWF SHA-256, build command, and any difference between the GitHub branch baseline and the CoCX 0.9a.995 source snapshot.
+
+

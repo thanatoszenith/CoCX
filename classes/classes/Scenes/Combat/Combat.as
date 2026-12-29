@@ -1767,7 +1767,7 @@ package classes.Scenes.Combat
          {
             param1.add("ThePhalluspear",this.the1Phalluspear).hint("Menu to toggle The Phalluspear lust to normal damage ratio.");
          }
-         if(CombatAbilities.FlyingSwordAttack.isKnown)
+         if(CombatAbility.isKnownForPlayer(CombatAbilities.FlyingSwordAttack))
          {
             param1.append(CombatAbilities.FlyingSwordAttack.createButton(monster));
          }
@@ -1814,31 +1814,31 @@ package classes.Scenes.Combat
             _loc4_ = param1.add("Great Dive",this.greatDive).hint("Make a Great Dive to deal TONS of damage!").disableIf(this.isEnemyInvisible,"You cannot use offensive skills against an opponent you cannot see or target.");
             this.favbd(_loc4_,"Great Dive");
          }
-         if(CombatAbilities.FlamesOfLove.isKnown)
+         if(CombatAbility.isKnownForPlayer(CombatAbilities.FlamesOfLove))
          {
             _loc4_ = CombatAbilities.FlamesOfLove.createButton(monster);
             param1.append(_loc4_);
             this.favbd(_loc4_,"Flames Of Love");
          }
-         if(CombatAbilities.IciclesOfLove.isKnown)
+         if(CombatAbility.isKnownForPlayer(CombatAbilities.IciclesOfLove))
          {
             _loc4_ = CombatAbilities.IciclesOfLove.createButton(monster);
             param1.append(_loc4_);
             this.favbd(_loc4_,"Icicles Of Love");
          }
-         if(CombatAbilities.StormOfSisterhood.isKnown)
+         if(CombatAbility.isKnownForPlayer(CombatAbilities.StormOfSisterhood))
          {
             _loc4_ = CombatAbilities.StormOfSisterhood.createButton(monster);
             param1.append(_loc4_);
             this.favbd(_loc4_,"Storm Of Sisterhood");
          }
-         if(CombatAbilities.NightOfBrotherhood.isKnown)
+         if(CombatAbility.isKnownForPlayer(CombatAbilities.NightOfBrotherhood))
          {
             _loc4_ = CombatAbilities.NightOfBrotherhood.createButton(monster);
             param1.append(_loc4_);
             this.favbd(_loc4_,"Night Of Brotherhood");
          }
-         if(CombatAbilities.Devourer.isKnown)
+         if(CombatAbility.isKnownForPlayer(CombatAbilities.Devourer))
          {
             _loc4_ = CombatAbilities.Devourer.createButton(monster);
             param1.append(_loc4_);
@@ -2241,7 +2241,7 @@ package classes.Scenes.Combat
          {
             for each(_loc6_ in CombatAbilities.ALL_ELEMENTAL_FUSION_ATTACKS)
             {
-               if(_loc6_.isKnown)
+               if(CombatAbility.isKnownForPlayer(_loc6_))
                {
                   _loc4_ = _loc6_.createButton(monster);
                   param1.append(_loc4_);

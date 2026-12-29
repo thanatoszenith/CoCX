@@ -16746,7 +16746,7 @@ package classes
       {
          return CombatAbilities.ALL.filter(function(param1:CombatAbility, param2:int, param3:Array):Boolean
          {
-            return param1.isKnown;
+            return CombatAbility.isKnownForPlayer(param1);
          });
       }
       
@@ -16755,7 +16755,7 @@ package classes
          var klass:Class = param1;
          return CombatAbilities.ALL.filter(function(param1:CombatAbility, param2:int, param3:Array):Boolean
          {
-            return param1 is klass && param1.isKnown;
+            return param1 is klass && CombatAbility.isKnownForPlayer(param1);
          });
       }
       
@@ -16763,7 +16763,7 @@ package classes
       {
          return CombatAbilities.ALL.some(function(param1:CombatAbility, param2:int, param3:Array):Boolean
          {
-            return param1.isKnown;
+            return CombatAbility.isKnownForPlayer(param1);
          });
       }
       
@@ -16772,7 +16772,7 @@ package classes
          var klass:Class = param1;
          return CombatAbilities.ALL.some(function(param1:CombatAbility, param2:int, param3:Array):Boolean
          {
-            return param1 is klass && param1.isKnown;
+            return param1 is klass && CombatAbility.isKnownForPlayer(param1);
          });
       }
       

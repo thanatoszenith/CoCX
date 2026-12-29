@@ -723,7 +723,7 @@ package classes.Scenes.Combat
             btnOther.show("Other",this.submenuOther,"Combat options and uncategorized actions");
          }
          btnFantasize.show("Fantasize",combat.fantasize,"Fantasize about your opponent in a sexual way.  Its probably a pretty bad idea to do this unless you want to end up getting raped.");
-         if(CombatAbilities.GoblinLustBomb.isKnown)
+         if(CombatAbility.isKnownForPlayer(CombatAbilities.GoblinLustBomb))
          {
             CombatAbilities.GoblinLustBomb.createButton(monster).copyTo(btnTease);
          }
@@ -820,7 +820,7 @@ package classes.Scenes.Combat
             customMenu = true;
             menu();
             addButton(0,"Recover",combat.wait);
-            if(CombatAbilities.ClearMind.isKnown)
+            if(CombatAbility.isKnownForPlayer(CombatAbilities.ClearMind))
             {
                CombatAbilities.ClearMind.createButton(monster).applyToSlot(1);
             }
@@ -2140,7 +2140,7 @@ package classes.Scenes.Combat
          var _loc4_:ButtonData = null;
          for each(_loc3_ in param1)
          {
-            if(_loc3_.isKnown)
+            if(CombatAbility.isKnownForPlayer(_loc3_))
             {
                _loc4_ = _loc3_.createButton(monster);
                param2.append(_loc4_);

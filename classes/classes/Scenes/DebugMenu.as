@@ -18,6 +18,8 @@ package classes.Scenes
    import classes.BodyParts.Tail;
    import classes.BodyParts.Tongue;
    import classes.BodyParts.Wings;
+   import classes.GlobalFlags.kACHIEVEMENTS;
+   import classes.IMutations.IMutationsLib;
    import classes.GlobalFlags.kFLAGS;
    import classes.Items.Armor;
    import classes.Items.Consumable;
@@ -37,6 +39,7 @@ package classes.Scenes
    import classes.Items.WeaponRange;
    import classes.Parser.Parser;
    import classes.Scenes.NPCs.JojoScene;
+   import classes.Scenes.Combat.CombatAbility;
    import classes.Transformations.PossibleEffect;
    import classes.Transformations.Transformation;
    import classes.internals.EnumValue;
@@ -166,6 +169,10 @@ package classes.Scenes
             addButton(9,"Test Tf",this.testTfMenu);
             addButton(10,"Debug set var",this.debugSetVarMenu);
             addButton(11,"Perfected Chimera Tests",this.zenniDebugMenu).hint("Dedicated Zenni test controls and state presets. These change only Zenni flags.");
+            CONFIG::debug
+            {
+               addButton(12,"All Unlocks",this.unlockAllPerksAbilitiesAchievements).hint("Grant every registered perk, expose every combat ability, and unlock every defined achievement. Debug use only.");
+            }
             addButton(14,"Exit",playerMenu);
          }
          if(CoC.instance.inCombat)
@@ -176,6 +183,57 @@ package classes.Scenes
          }
       }
 
+      CONFIG::debug
+      {
+         private function unlockAllPerksAbilitiesAchievements() : void
+         {
+            var perkType:PerkType;
+            var perkCount:int = 0;
+            var achievementId:int;
+            var library:Object;
+            var initializedJobs:Array;
+            var initializedMutationCatalog:IMutationPerkType;
+
+            clearOutput();
+            // Initialize the central perk and mutation catalogs before reading the shared registry.
+            initializedJobs = PerkLib.ALL_JOBS;
+            initializedMutationCatalog = IMutationsLib.MutationsTemplateIM;
+            for each(perkType in initializedJobs)
+            {
+               if(!player.hasPerk(perkType))
+               {
+                  player.createPerk(perkType,perkType.defaultValue1,perkType.defaultValue2,perkType.defaultValue3,perkType.defaultValue4);
+                  if(player.hasPerk(perkType))
+                  {
+                     perkCount++;
+                  }
+               }
+            }
+            library = PerkType.getPerkLibrary();
+            for each(perkType in library)
+            {
+               if(!player.hasPerk(perkType))
+               {
+                  player.createPerk(perkType,perkType.defaultValue1,perkType.defaultValue2,perkType.defaultValue3,perkType.defaultValue4);
+                  if(player.hasPerk(perkType))
+                  {
+                     perkCount++;
+                  }
+               }
+            }
+
+            CombatAbility.debugUnlockAllAbilities = true;
+            for(achievementId = 0; achievementId <= kACHIEVEMENTS.UNKNOWN_ACHIEVEMENT_455; achievementId++)
+            {
+               achievements[achievementId] = 1;
+            }
+            CoC.instance.saves.savePermObject(false);
+
+            outputText("All registered perks are now on your character. All combat abilities are available in debug menus, and every defined achievement has been unlocked. Added " + perkCount + " perks.");
+            doNext(this.accessDebugMenu);
+         }
+      }
+      
       public function debugVarSet(param1:String, param2:String, param3:String) : Boolean
       {
          if(!BaseContent[param1].hasOwnProperty(param2))
