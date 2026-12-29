@@ -16246,6 +16246,11 @@ public class Combat extends BaseContent {
         // not every round. Save indexes remain persistent but are encounter-local.
         flags[kFLAGS.ZENNI_PARTY_PANDORA_USED] = 0;
         flags[kFLAGS.ZENNI_PARTY_REBIRTH_USED] = 0;
+        // Per-encounter commands and targeting must never leak from a prior fight.
+        flags[kFLAGS.ZENNI_TURN_ACTED] = 0;
+        flags[kFLAGS.ZENNI_PARTY_GUARD] = 0;
+        zenniEnemyAction = false;
+        zenniEnemyTargetsFollower = false;
         mainView.hideMenuButton(MainView.MENU_DATA);
         mainView.hideMenuButton(MainView.MENU_APPEARANCE);
         mainView.hideMenuButton(MainView.MENU_LEVEL);
@@ -16303,6 +16308,11 @@ public class Combat extends BaseContent {
         CoC.instance.plotFight = _plotFight;
         flags[kFLAGS.ZENNI_PARTY_PANDORA_USED] = 0;
         flags[kFLAGS.ZENNI_PARTY_REBIRTH_USED] = 0;
+        // Per-encounter commands and targeting must never leak from a prior fight.
+        flags[kFLAGS.ZENNI_TURN_ACTED] = 0;
+        flags[kFLAGS.ZENNI_PARTY_GUARD] = 0;
+        zenniEnemyAction = false;
+        zenniEnemyTargetsFollower = false;
         mainView.hideMenuButton(MainView.MENU_DATA);
         mainView.hideMenuButton(MainView.MENU_APPEARANCE);
         mainView.hideMenuButton(MainView.MENU_LEVEL);

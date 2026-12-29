@@ -105,7 +105,7 @@ public class ZenniBoss extends Monster {
         ZenniCombatEffects.attemptPlayer(2,55);
         ZenniCombatEffects.attemptPlayer(4,45);
         if (perfect && flags[kFLAGS.ZENNI_DRAGON_SPECIAL] > 0) {
-            outputText("Ember's unmistakable fire flickers through its heart, stronger than the surrounding blaze. ");
+            outputText("The inferno contracts into a white-hot spear of flame, burning more fiercely than the surrounding blaze. ");
             player.takeFireDamage(Math.round(d * 1.5), true);
         }
     }

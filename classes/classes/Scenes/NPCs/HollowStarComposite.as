@@ -10,7 +10,7 @@ public class HollowStarComposite extends Monster {
         ["Mire-Eyed Gorgon", "a", "a marsh salamander with serpent coils and a crown of mineral-bright eyes, its wet skin flecked with hard stone", "coils", "strikes"],
         ["Ironjaw Myconid", "an", "an armored boar whose shoulders carry vast shelves of living fungus, with rows of iron teeth along its tusks", "tusks", "gouges"],
         ["Tidebone Leviathan", "a", "a seal-bodied eel draped in bone fins, its broad flippers cutting through a halo of suspended water", "bone fins", "slams"],
-        ["Crowned Boneweaver", "a", "an eight-legged weaver with a bird's narrow skull and delicate bone-fine wings that vibrate over a nest of silk", "bone claws", "rakes"],
+        ["Crowned Boneweaver", "an", "an eight-legged weaver with a bird's narrow skull and delicate bone-fine wings that vibrate over a nest of silk", "bone claws", "rakes"],
         ["Thunderbrood Chimera", "a", "a mantis-framed drake, all folded blade limbs and storm-charged scales, with lightning crawling under its translucent throat", "bladed forelegs", "cleaves"],
         ["Lantern Vesperbat", "a", "a great moth-winged bat with a glowing lure above its brow and bands of pale markings that seem to move independently", "hooked claws", "tears"],
         ["Frostbramble Colossus", "a", "a walking mass of frozen bark and wyrm scales, its claws covered with thorny ice that grows again after each movement", "frost thorns", "crushes"],
@@ -61,7 +61,7 @@ public class HollowStarComposite extends Monster {
         var spec:Array = SPECIMENS[kind];
         a = String(spec[1]);
         short = String(spec[0]);
-        long = "Before you is " + String(spec[1]) + " " + String(spec[2]) + ". It watches the containment seals as closely as it watches you.";
+        long = "Before you is " + String(spec[2]) + ". It watches the containment seals as closely as it watches you.";
         createVagina(true, VaginaClass.WETNESS_NORMAL, VaginaClass.LOOSENESS_TIGHT);
         createBreastRow(Appearance.breastCupInverse("C"));
         tallness = 85;
