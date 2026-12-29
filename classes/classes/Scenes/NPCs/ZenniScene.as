@@ -121,7 +121,7 @@ public class ZenniScene extends BaseContent {
         flags[kFLAGS.ZENNI_PARTY_HP] = Math.max(0, partyHP() - reduced);
         if (guarded) flags[kFLAGS.ZENNI_PARTY_GUARD] = 0;
         outputText(targeted ? "[Themonster] turns its attack on Zenni. She takes " + reduced + " damage. "
-                           : "Zenni shields you with her phoenix wings, taking " + reduced + " damage. ");
+                           : "Zenni sweeps her blazing wings around you, taking " + reduced + " damage. ");
         if (partyHP() == 0 && !triggerPartyPhoenixRebirth()) onPartyDeath();
         return Math.max(0, damage - redirected);
     }
