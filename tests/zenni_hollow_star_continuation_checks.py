@@ -59,6 +59,17 @@ check('Dungeon remains 12-room map', 'DUNGEON_HOLLOW_STAR_01 + index' in zenni)
 check('Both original Zenni forms still selected by scene',
       'SpriteDb.s_zenniPerfected : SpriteDb.s_zenniPrototype' in zenni)
 
+# Prevent regressions in legacy slot migration and guard narration.
+travel = zenni.split('public function isTraveling():Boolean {', 1)[1].split('private function clearLegacySlots()', 1)[0]
+check('Legacy slot migration precedes follower eligibility check',
+      'flags[FOLLOWER] = 1;' in travel and
+      travel.index('flags[FOLLOWER] = 1;') < travel.index('return flags[FOLLOWER] > 0'))
+check('Betrayal prevents legacy companion restoration',
+      travel.index('flags[BETRAYED] > 0') < travel.index('flags[FOLLOWER] = 1;') and
+      'clearLegacySlots();' in travel.split('return false;', 1)[0])
+check('Guard combat narration hides phoenix lineage',
+      not re.search(r'Zenni shields you with her phoenix wings', zenni, re.I))
+
 passed = sum(ok for _, ok in checks)
 print(f'\nSUMMARY {passed}/{len(checks)} focused checks passed')
 if passed != len(checks): sys.exit(1)
