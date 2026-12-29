@@ -23,7 +23,8 @@ public class FusionSpecial5thSkill extends AbstractMagicSpecial {
     }
 
     override public function get isKnown():Boolean {
-        return super.isKnown && player.statusEffectv2(elementDescriptionArr[ElementalRace.getElement(player)][2]) >= 8;
+        var elementRace:int = ElementalRace.getElement(player);
+        return super.isKnown && elementRace >= ElementalRace.ELEMENT_SYLPH && elementRace <= ElementalRace.ELEMENT_UNDINE && player.statusEffectv2(elementDescriptionArr[elementRace][2]) >= 8;
     }
 
     private var elementDescriptionArr:Array = [
@@ -37,6 +38,9 @@ public class FusionSpecial5thSkill extends AbstractMagicSpecial {
     override protected function usabilityCheck():String {
         var uc:String = super.usabilityCheck();
 		if (uc) return uc;
+
+        if (ElementalRace.getElement(player) < ElementalRace.ELEMENT_SYLPH || ElementalRace.getElement(player) > ElementalRace.ELEMENT_UNDINE)
+            return "You must be fused with an elemental to use this ability.";
 
         if (ElementalRace.getElement(player) == ElementalRace.ELEMENT_SYLPH && player.hasStatusEffect(StatusEffects.InsideSmallSpace))
             return "You can't use this inside too small spaces.";
@@ -84,7 +88,9 @@ public class FusionSpecial5thSkill extends AbstractMagicSpecial {
         var damage:Number = 0;
 		var multiInt:Number = 3;
 		var multiWis:Number = 3;
-        var element:int = player.statusEffectv2(elementDescriptionArr[ElementalRace.getElement(player)][2]);
+        var elementRace:int = ElementalRace.getElement(player);
+        if (elementRace < ElementalRace.ELEMENT_SYLPH || elementRace > ElementalRace.ELEMENT_UNDINE) return 0;
+        var element:int = player.statusEffectv2(elementDescriptionArr[elementRace][2]);
         
         //Deals no damage when unfused with an elemental
         if (!element)
@@ -233,4 +239,4 @@ public class FusionSpecial5thSkill extends AbstractMagicSpecial {
 
   
 }
-}  
+}

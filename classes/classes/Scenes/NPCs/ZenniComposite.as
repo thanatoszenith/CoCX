@@ -60,6 +60,10 @@ package classes.Scenes.NPCs
          this.short = NAMES[this.stage];
          this.imageName = "";
          this.long = BODIES[this.stage];
+         // Composites are sexless constructs; initialize every required Monster phase.
+         this.createBreastRow(0);
+         this.initGenderless();
+         this.tallness = 72;
          var _loc3_:int = ZenniScaling.PROTOTYPE_BASE_LEVEL;
          var _loc4_:int = ZenniScaling.effectiveLevel(player.level,false);
          this.level = LEVELS[this.stage] + Math.floor((_loc4_ - _loc3_) * 0.8);

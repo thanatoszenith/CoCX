@@ -29,11 +29,13 @@ public class StatusEffectManager {
 
     public function hasStatusEffect(stype:StatusEffectType):Boolean
     {
+        if (!stype) return false;
         return this.statusEffects[stype.id] != undefined;
     }
 
     public function statusEffectByType(stype:StatusEffectType): StatusEffectClass
     {
+        if (!stype) return null;
         return this.statusEffects[stype.id] || null;
     }
 
