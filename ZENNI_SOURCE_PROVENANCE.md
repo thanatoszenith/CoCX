@@ -1,23 +1,11 @@
-# Zenni & The Hollow Star — Source baseline
+# Source baseline and packaged builds
 
-**Game source baseline:** CoCX v0.9a.995 (`CoCX_0.9a.995` source snapshot).
+Zenni & the Hollow Star targets the CoCX master-wip **0.9a.995** source snapshot. The maintained branch is `feature/zenni-hollow-star-v0.9a.995`. The default branch is the older game tree, and an independently maintained `master-wip` checkout can also differ from this snapshot. Check the version and reconcile the source before applying the overlay or merging the feature.
 
-This restoration is maintained against the CoCX 0.9a.995 game source, not the older `master-wip` revision currently present in this fork, and not the ordinary `master` branch.
+## Files
 
-## Included restoration
+- The full game source and the mod are in the maintained branch.
+- The [mod-only ZIP and compiled builds](artifacts/CoCX_0.9a.995_Restoration/README.md) are packaged separately. The ZIP overlays the labeled CoCX source baseline.
+- The desktop and mobile debug builds use Apache Flex 4.16.1, Player API 32.0, and SWF version 44. The Android package uses the mobile build and retains the original ARM64 application shell and fullscreen configuration.
 
-- Zenni's laboratory, samples, trust-dependent dialogue, companion mechanics, combat, resurrection, and betrayal encounters.
-- Four accidentally sentient laboratory creations: Seraphine, Vespera, Ember, and Frostwhisper, with their imported project portraits preserved.
-- The Hollow Star containment dungeon, composite monsters, traps, two-phase Warden, and Concordance reward.
-- The requested debug-only All Unlocks button for perks, abilities, and achievements.
-- The final ARM64 debug APK, matching mobile SWF, and mod-only source overlay in `artifacts/CoCX_0.9a.995_Restoration/`.
-
-The source ZIP contains added or changed mod files and build notes only; it is not a full CoCX source tree. The supplied current APK retains its working fullscreen behavior. No fullscreen source change was added.
-
-## Review and build status
-
-Apache Flex 4.16.1 and Player API 32.0 compiled the restoration builds. Ruffle 0.8.0 loaded the review SWF title screen and character-creation screen. Interactive gameplay and the full game regression pass remain outstanding.
-
-## Integration guidance
-
-Do not merge the branch into an older `master-wip` baseline without reconciling source versions first. Use the source overlay only with its matching CoCX 0.9a.995 source snapshot.
+The [artifact index](artifacts/CoCX_0.9a.995_Restoration/README.md) records the current build revision, hashes, and signature checks. See the [playtest checklist](docs/zenni-hollow-star/TESTING.md) for gameplay coverage.

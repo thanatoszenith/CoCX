@@ -28,12 +28,14 @@ The overlay targets **CoCX master-wip 0.9a.995**.
 ## New source files
 
 - `classes/classes/Items/Consumables/HollowStarConcordance.as`
+- `classes/classes/Scenes/NPCs/ClaimantOpponent.as` — the Cliffs scout and enforcer encounters.
+- `classes/classes/Scenes/NPCs/DaughterCompanionCombat.as` — abilities for Seraphine, Vespera, Cindra, and Frostwhisper.
 - `classes/classes/Scenes/NPCs/ZenniBoss.as`
 - `classes/classes/Scenes/NPCs/ZenniCombatEffects.as`
 - `classes/classes/Scenes/NPCs/ZenniCompanionCombat.as`
 - `classes/classes/Scenes/NPCs/ZenniComposite.as`
 - `classes/classes/Scenes/NPCs/ZenniScaling.as`
-- `classes/classes/Scenes/NPCs/ZenniScene.as`
+- `classes/classes/Scenes/NPCs/ZenniScene.as` — the laboratory, Cliffs campaign, roster, and Hollow Star.
 - `classes/coc/view/ZenniStatusView.as`
 
 ## Assets and build support

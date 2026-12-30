@@ -1,23 +1,33 @@
 [
   {
+    "path": "README_ZENNI_HOLLOWSTAR.md",
+    "bytes": 4681,
+    "sha256": "2bbc6bf46c31fa144d4061e1bc9c939f709d5e12863f04e806f5afe9c501320b"
+  },
+  {
+    "path": "ZENNI_DEVELOPMENT.md",
+    "bytes": 1215,
+    "sha256": "3a2c8c39d962f13a7495bc6297f0004ec0fa31139f63693d6f28baf874bbc2b7"
+  },
+  {
+    "path": "ZENNI_SOURCE_PROVENANCE.md",
+    "bytes": 1106,
+    "sha256": "b8f158a5ffea745b5c0b99e7c4dbe729863dbdb253111ff474622b9e84b7569d"
+  },
+  {
     "path": "build.xml",
-    "bytes": 6779,
-    "sha256": "5b574e6a0ecd76385284bb149f6eb7098b5675313f0d16f0aa910377cb9c871a"
+    "bytes": 6914,
+    "sha256": "6e0dc1ce60d04297886702c70b01d5b2622c3331cc69fc3307199251dbf7c494"
   },
   {
     "path": "classes/classes/CoC.as",
-    "bytes": 20436,
-    "sha256": "61a3c190c6dd3addafd06193eeaed686c714ba5aeca987106b21de4991190b2e"
-  },
-  {
-    "path": "classes/classes/display/SpriteDb.as",
-    "bytes": 48792,
-    "sha256": "9328a8aae0ff090d59b88636cff5e58a0e19580f2065b8628d40317edfb31706"
+    "bytes": 21000,
+    "sha256": "63cc20bd005d7a2bfa464c0c8cfc22182ebd852402008d8d2bd7dfe99c036998"
   },
   {
     "path": "classes/classes/GlobalFlags/kFLAGS.as",
-    "bytes": 213136,
-    "sha256": "ec3ed73798c77914d30f0422d1a90f4c5584dc732cb5cefd812190c0577f194e"
+    "bytes": 214273,
+    "sha256": "9ae513c7eec126393da0ab18fca094057c4d826ac979f15e853e519adcc70556"
   },
   {
     "path": "classes/classes/Items/ConsumableLib.as",
@@ -36,13 +46,13 @@
   },
   {
     "path": "classes/classes/Monster.as",
-    "bytes": 325874,
-    "sha256": "005744a70edbcc93b6d37a32578ccd1c734e6bdcd5995767793b37953d91e3f8"
+    "bytes": 326654,
+    "sha256": "b04646d052042e7a68e21179f7084591fd243d6f01433e64c4e14908f52b7035"
   },
   {
     "path": "classes/classes/Player.as",
-    "bytes": 582579,
-    "sha256": "91442a72e77959a752365fd4a7e0d74e56b0de6331a35d86f8c027c4c18983ba"
+    "bytes": 582885,
+    "sha256": "3739528051595716044b024ee8840efc6bcdc15268310d70c33ad598b98e0430"
   },
   {
     "path": "classes/classes/PlayerController.as",
@@ -61,28 +71,63 @@
   },
   {
     "path": "classes/classes/Scenes/Camp.as",
-    "bytes": 453870,
-    "sha256": "c97dbf8a266411ca15a462ac89f1ebb84d777e8c19f7bc49e5af27148d3839e1"
+    "bytes": 455188,
+    "sha256": "de0f3eedcdc70b3fe6389005379c86c99d7bb0c088e556702d006925c87e9a50"
   },
   {
     "path": "classes/classes/Scenes/Combat/Combat.as",
-    "bytes": 1660790,
-    "sha256": "e21edc7a8fa80acf43cda098d7e98c3279b069c05fc1b417bd737468cb118fb5"
+    "bytes": 1660931,
+    "sha256": "ddb4f6a94722578ff4d7c42c485b6333b3010d0e36282a988de47a1cdc52c660"
+  },
+  {
+    "path": "classes/classes/Scenes/Combat/CombatAbility.as",
+    "bytes": 21195,
+    "sha256": "a337203b4cc7e7f4f709c0cd0467f74616d6c1d2d7371016648ea699c0c28621"
   },
   {
     "path": "classes/classes/Scenes/Combat/CombatFollowersActions.as",
-    "bytes": 122647,
-    "sha256": "02eedf5970374897b5f0ac03c0337f4bc52eb7169a186b0d6ffe675fd73a5c1f"
+    "bytes": 122625,
+    "sha256": "2b5d2958d16d73ab3ace7026f6f9e5762698795b58fadb2e7f406c85f3936c68"
   },
   {
     "path": "classes/classes/Scenes/Combat/CombatUI.as",
-    "bytes": 114213,
-    "sha256": "c88b2347f858f7c7d1b36d1b960355174e0cc8fe7a8b56985715c1690cf250c6"
+    "bytes": 114315,
+    "sha256": "2f41e09f8c628f4e96c1995642821928297eff5ee4e4e497013228b9f48c0f76"
+  },
+  {
+    "path": "classes/classes/Scenes/Combat/SpecialsMagic/FusionSpecial1stSkill.as",
+    "bytes": 11000,
+    "sha256": "074afe16fd641c6ef0ed47d1cf0e6a98d42d01c012f8efbd757286c4a4e10008"
+  },
+  {
+    "path": "classes/classes/Scenes/Combat/SpecialsMagic/FusionSpecial2ndSkill.as",
+    "bytes": 6244,
+    "sha256": "442b4af2436aedfa48d466283db06e56c86a92df3d03c089bec83cf440d28319"
+  },
+  {
+    "path": "classes/classes/Scenes/Combat/SpecialsMagic/FusionSpecial4thSkill.as",
+    "bytes": 11592,
+    "sha256": "3a4a4f64b7d947522b20ad1c0aada7acf3499ac3e5fe2ea5efc87068309536e8"
+  },
+  {
+    "path": "classes/classes/Scenes/Combat/SpecialsMagic/FusionSpecial5thSkill.as",
+    "bytes": 13787,
+    "sha256": "24b97dcfe38085e0c01c569731b22915fc1f677b582c4355cadec9b05a840e68"
   },
   {
     "path": "classes/classes/Scenes/DebugMenu.as",
-    "bytes": 90747,
-    "sha256": "703f9755c4b841af9fb09f3d53da4a3a862303fe453629030cc7cd6775d8cb3a"
+    "bytes": 98254,
+    "sha256": "662814cb78bf2d68266571797c5a3eb64d82971e3161efedd9762521eff1c982"
+  },
+  {
+    "path": "classes/classes/Scenes/NPCs/ClaimantOpponent.as",
+    "bytes": 2994,
+    "sha256": "07602d3248609c301434446481410e77d1aa18db0520a7441ca1da1289f6cf9e"
+  },
+  {
+    "path": "classes/classes/Scenes/NPCs/DaughterCompanionCombat.as",
+    "bytes": 8189,
+    "sha256": "342986dd522e02999714d7ec119ff90239262043e30de13d8a961a34c48d05b9"
   },
   {
     "path": "classes/classes/Scenes/NPCs/EmberScene.as",
@@ -101,13 +146,13 @@
   },
   {
     "path": "classes/classes/Scenes/NPCs/ZenniCompanionCombat.as",
-    "bytes": 23832,
-    "sha256": "202b9b9f8a302aa1db7915dffc26cd10e4e3ca16ed9f3ca141e9f5e41830e309"
+    "bytes": 24160,
+    "sha256": "12d7380db6382188ae818c3ad410a69d32565fcdc137cd823e866a3ee51d0c05"
   },
   {
     "path": "classes/classes/Scenes/NPCs/ZenniComposite.as",
-    "bytes": 26484,
-    "sha256": "04bff91954cfbffe580507c5802ae84c5d20b5aa51c5b1e3933ac95d69f988ea"
+    "bytes": 26671,
+    "sha256": "3b2bc806a2fc5050b3c4eb6e54b0bb5f401e7f5ed20521bef4f60531537c28f9"
   },
   {
     "path": "classes/classes/Scenes/NPCs/ZenniScaling.as",
@@ -116,8 +161,8 @@
   },
   {
     "path": "classes/classes/Scenes/NPCs/ZenniScene.as",
-    "bytes": 180937,
-    "sha256": "e730b35dca7cb17ba8257be70f6b76da77ae2c1d65f9df85ac4a98cb57761413"
+    "bytes": 237738,
+    "sha256": "1e4862ae6a48ab02acb648edf2e966fa7c7745dfa14d8e9e2feabf1a6b3c9d01"
   },
   {
     "path": "classes/classes/Scenes/SceneLib.as",
@@ -125,9 +170,19 @@
     "sha256": "0554b4981ecac1f360e1a99adb0b5ec0d9bea5dddf15f5c73a941b30efb3c936"
   },
   {
+    "path": "classes/classes/StatusEffectManager.as",
+    "bytes": 5773,
+    "sha256": "672141045266aa65e3cd7e941477c649d099499510599f85fd7d496ed45ef938"
+  },
+  {
     "path": "classes/classes/StatusEffects.as",
     "bytes": 155880,
     "sha256": "7e97367cf77fe65ab20a9b68a0de4e7ba7a77b8221cc4b74a32a7f498a272a11"
+  },
+  {
+    "path": "classes/classes/display/SpriteDb.as",
+    "bytes": 49913,
+    "sha256": "33d5daa8867dd271bb1a627b90d76b8e1d65bccc0b73d2bb42baf7087325cb1f"
   },
   {
     "path": "classes/coc/view/MainView.as",
@@ -136,28 +191,28 @@
   },
   {
     "path": "classes/coc/view/ZenniStatusView.as",
-    "bytes": 1531,
-    "sha256": "ca7a4737fd7f8bed9ffad72b226ccbdbaefce422f69492f80c7835d0821d60f8"
+    "bytes": 1659,
+    "sha256": "7c31ec97f360a615e69c81c19ec80c144c9e92a77e755e079bb0402cb8fa4658"
   },
   {
     "path": "docs/zenni-hollow-star/BUILD.md",
-    "bytes": 851,
-    "sha256": "94af02e3c40f71942fa83548fe7df6501ceeb50c61d3e956f06ed9bbaf44fdb0"
+    "bytes": 874,
+    "sha256": "5d3fa146fd23b79ee6e4d0dffa8cfb5f0d7b764c40f92eb68377b4d2a14b42f8"
   },
   {
     "path": "docs/zenni-hollow-star/CHANGED_FILES.md",
-    "bytes": 2583,
-    "sha256": "3694f12264985923c85b002f211a9c523c887a21d82d50d0ecb3e0b7d18d20e2"
+    "bytes": 2909,
+    "sha256": "4031feb6cf71689e6154cdc7e1441f8fe071c6bdd8783875ac9080f41b1d6f8c"
   },
   {
     "path": "docs/zenni-hollow-star/FEATURE_SUMMARY.md",
-    "bytes": 1745,
-    "sha256": "05319264081804a2785297c7bc858d448fd5222f745783011c8141be5624e565"
+    "bytes": 3008,
+    "sha256": "e50e8141d0c6abd93ba05e8b18d4a39dda9c47a282f609802bfed1036c76d6a1"
   },
   {
     "path": "docs/zenni-hollow-star/SPRITES.md",
-    "bytes": 1098,
-    "sha256": "483dad2bad95aa8c121a7aa36fcc4ae6e00c6b33107e11ea96c9f4941c856dc8"
+    "bytes": 1123,
+    "sha256": "4594dd1a2aba635b3a8d6a6636e4699210bd6d6332ba6c30bdc5fb8fc2024f00"
   },
   {
     "path": "docs/zenni-hollow-star/SPRITESHEET.png",
@@ -166,8 +221,8 @@
   },
   {
     "path": "docs/zenni-hollow-star/TESTING.md",
-    "bytes": 1319,
-    "sha256": "46c448eb3bfaf7b4e07bd418e395bfc29ad7f8315e3fbc13a2f9c1ee0b4e9ef0"
+    "bytes": 5253,
+    "sha256": "7e54491e207e6e421d59aecea1b39638dbc02267036f0015e09576d0086172af"
   },
   {
     "path": "lib/zenni_air_stub/air-stubs.swc",
