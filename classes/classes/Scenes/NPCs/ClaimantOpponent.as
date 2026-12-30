@@ -16,7 +16,7 @@ package classes.Scenes.NPCs
          this.a = "the ";
          this.short = param1 ? "claimant enforcer" : "claimant scout";
          this.imageName = "goblin";
-         this.long = param1 ? "A claimant's hired enforcer plants a hooked polearm between you and the water-rights register. The contract is wrapped around one wrist; the other hand keeps a knife ready." : "A claimant's scout blocks the cliff path and reaches for an alarm line. A narrow blade and a reinforced leather coat suggest this is meant to be a quick job.";
+         this.long = param1 ? "Vey's hired enforcer plants a hooked polearm between you and the dispatch case holding Zenni's trial notebook. A knife hangs from his belt." : "Vey's scout blocks the cliff path with a narrow blade drawn. The alarm line hangs just beyond reach.";
          this.tallness = 72;
          this.initGenderless();
          this.createBreastRow(0);
@@ -32,7 +32,7 @@ package classes.Scenes.NPCs
          this.armorDef = Math.round((param1 ? 640 : 440) * scale);
          this.armorMDef = Math.round((param1 ? 420 : 300) * scale);
          this.bonusHP = Math.round((param1 ? 12500 : 7200) * scale);
-         this.gems = 0;
+         this.gems = param1 ? 1250 : 350;
          this.drop = NO_DROP;
          this.createPerk(PerkLib.EnemyBossType,0,0,0,0);
          checkMonster();
@@ -45,14 +45,14 @@ package classes.Scenes.NPCs
          if(this.enforcer && this.round % 3 == 0)
          {
             damage = Math.round((this.str + this.weaponAttack) * 0.16);
-            outputText("The claimant enforcer drives the hook toward your guard and wrenches the polearm sideways. ");
+            outputText("Vey's enforcer thrusts with the hook and wrenches the polearm sideways. ");
          }
          else
          {
             damage = Math.round((this.str + this.weaponAttack) * (this.enforcer ? 0.12 : 0.1));
             outputText(this.enforcer ? "The enforcer advances behind the polearm and sweeps it in a low arc. " : "The scout makes one quick, desperate cut. ");
          }
-         if(this.attackSucceeded()) player.takePhysDamage(damage,true);
+         player.takePhysDamage(damage,true);
       }
 
       override public function defeated(param1:Boolean) : void

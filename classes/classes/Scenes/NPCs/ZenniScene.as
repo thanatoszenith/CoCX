@@ -24,6 +24,8 @@ package classes.Scenes.NPCs
       
       private static const BETRAYED:int = kFLAGS.ZENNI_BETRAYED;
       
+      public static const CALIBRATION_GEM_COST:int = 1000;
+
       private static const LAB:int = kFLAGS.ZENNI_LAB_UNLOCKED;
       
       private static const STAR:int = kFLAGS.ZENNI_HOLLOW_STAR_ENTERED;
@@ -62,6 +64,10 @@ package classes.Scenes.NPCs
       
       private static const LAB_CONFRONTATIONS:int = kFLAGS.ZENNI_LAB_CONFRONTATIONS;
       
+      public static const SAFE_TRANSFER_GEM_COST:int = 2000;
+      private static const GOOD_OPINION_MAX_CORRUPTION:int = 20;
+      private static const CORRUPT_OPINION_MIN_CORRUPTION:int = 80;
+
       private static const STAR_TRAP_STAGES:Array = [2,5,8,10];
       
       private static const STAR_TRAP_INT:Array = [400,600,850,1100];
@@ -820,7 +826,7 @@ package classes.Scenes.NPCs
          clearOutput();
          if(int(flags[kFLAGS.ZENNI_FAMILY_ROUTE]) == 2)
          {
-            outputText("The hidden door lifts. Zenni has turned the nearest worktable into a map of the lower cliffs. Red pins mark the claimant's buyers. None mark her daughters' rooms. \"Come in. If someone sent you to see whether I can be persuaded, I suggest you ask what they are willing to lose.\"\n\n");
+            outputText("The hidden door lifts. Zenni has turned the nearest worktable into a map of the lower cliffs. Red pins mark Vey's buyers. None mark her daughters' rooms. \"Come in. If someone sent you to see whether I can be persuaded, I suggest you ask what they are willing to lose.\"\n\n");
             this.mainMenu();
             return;
          }
@@ -860,49 +866,73 @@ package classes.Scenes.NPCs
             addButton(12,"Star debrief",this.starDebrief).hint("Talk about the finished containment operation.");
          }
          addButton(13,"Her creations",this.daughtersMenu).hint("Meet four young people who began life as unplanned, sentient laboratory creations.");
-         if(flags[FOLLOWER] > 0 && flags[TRIAL_WON] > 0 && this.isPerfected() && flags[BETRAYED] == 0)
+         if(this.canDiscussCliffDocket())
          {
-            addButton(14,"Cliff docket",this.familyCampaignMenu).hint("Review a claimant's survey of the lower cliffs and the people displaced by it.");
+            addButton(14,"Cliff docket",this.familyCampaignMenu).hint("Speak with Zenni about her stolen research.");
          }
+      }
+
+      private function canDiscussCliffDocket() : Boolean
+      {
+         return flags[FOLLOWER] > 0 && flags[TRIAL_WON] > 0 && this.isPerfected() && flags[BETRAYED] == 0;
+      }
+
+      private function currentCliffOpinion() : int
+      {
+         if(player.cor <= GOOD_OPINION_MAX_CORRUPTION) return 1;
+         if(player.cor >= CORRUPT_OPINION_MIN_CORRUPTION) return 2;
+         return 0;
+      }
+
+      private function askCliffOpinion() : void
+      {
+         outputText("Zenni lifts the latch on a travel case and turns the empty case toward you. \"Do you remember how the new grafts held after Integration? I've been working on a stabilizer that could do that for someone else. My trial notebook and the only working sample were in here this morning.\"\n\n");
+         outputText("She sets a cart route beside the case. The last stop is a depot run by Factor Oren Vey, who used to provision the lower road. \"Someone there is expecting a delivery marked as mine. If I go in without a plan, they can move it before I reach the gate.\" She looks up at you. \"What do you think we should do?\"\n\n");
+         menu();
+         var opinion:int = this.currentCliffOpinion();
+         if(opinion == 1)
+         {
+            addButton(0,"Go to the magistrate",this.answerCliffOpinion,opinion).hint("Tell Zenni to recover her work, get the witnesses out, and bring the evidence to the magistrate. This commits to your approach.");
+         }
+         else if(opinion == 2)
+         {
+            addButton(0,"Make Vey answer",this.answerCliffOpinion,opinion).hint("Tell Zenni to make an example of the people who tried to sell her research. This commits to your approach.");
+         }
+         else
+         {
+            addButton(0,"Hear her out",this.answerCliffOpinion,opinion).hint("You can discuss the theft. To commit, your corruption must be 20 or lower, or 80 or higher.");
+         }
+         addButton(14,"Back",this.returnToMain);
       }
 
       private function familyCampaignMenu(report:String = "") : void
       {
          clearOutput();
+         if(!this.canDiscussCliffDocket())
+         {
+            this.returnToMain();
+            return;
+         }
          if(report.length > 0) outputText(report + "\n\n");
          if(flags[kFLAGS.ZENNI_FAMILY_CAMPAIGN_COMPLETE] > 0)
          {
-            outputText(int(flags[kFLAGS.ZENNI_FAMILY_ROUTE]) == 2 ? "The claimant has withdrawn. Traders who once took its coin now ask whether Zenni has their names. The thief is still held in the lower laboratory for live study.\n\n" : "The thief's testimony and the copied ledger were delivered to the local magistrate. The claimant's paid guards have withdrawn, and the people of the depot have a record they can use against the next buyer.\n\n");
+            outputText(int(flags[kFLAGS.ZENNI_FAMILY_ROUTE]) == 2 ? "Zenni has her work back. Vey has cancelled the sale and the buyers have signed their withdrawal. He and the thief remain in the lower laboratory for the continuing study.\n\n" : "Zenni has her work back. The thief is free under the magistrate's protection. Vey has lost his depot and must answer to the district for the sale.\n\n");
             menu();
             addButton(0,"Field roster",this.familyRoster);
+            addButton(1,"After the sale",this.cliffDocketAftermath);
             addButton(14,"Back",this.returnToMain);
             return;
          }
          if(flags[kFLAGS.ZENNI_FAMILY_ROUTE] == 0)
          {
-            outputText("A surveyor's brass tube lies open on Zenni's worktable. Inside is a claimant's map for the Cliffs: a depot, a holding room, guard rotations, and a private contract for the district's water rights. Someone has been buying the local road one signature at a time.\n\n");
-            outputText("Zenni taps the edge of the map. " + (player.cor >= 80 ? "\"They have a week before their contract becomes enforceable. We can take the depot intact, make them withdraw, and leave them with the lesson that a signature is not a shield.\"" : (player.cor <= 20 ? "\"The claimant has people locked in that depot. We can get them out, preserve the ledger, and give the local magistrate enough evidence to stop the next purchase.\"" : "\"Your standing is between the two approaches this operation demands. Nothing is committed yet. The route will open once your corruption is twenty or lower, or eighty or higher.\"")) + "\n\n");
-            menu();
-            if(player.cor <= 20)
-            {
-               addButton(0,"Open the papers",this.beginFamilyCampaign,1);
-            }
-            else if(player.cor >= 80)
-            {
-               addButton(0,"Set the terms",this.beginFamilyCampaign,2);
-            }
-            else
-            {
-               addButtonDisabled(0,"Review the route","This operation requires corruption 20 or lower, or 80 or higher.");
-            }
-            addButton(14,"Back",this.returnToMain);
+            this.askCliffOpinion();
             return;
          }
          var act:int = int(flags[kFLAGS.ZENNI_FAMILY_ACT]);
          if(act == 1)
          {
-            outputText("The claimant's depot is still being fitted out. Zenni spreads three pieces of evidence across the table: a forged seal, a route sheet, and a contract copy with one page removed.\n\n");
-            outputText(int(flags[kFLAGS.ZENNI_FAMILY_ROUTE]) == 2 ? "\"First we learn what they can prove. Then we decide how much of their plan survives the week.\" Zenni's voice is measured. She has already marked the names of the people who signed the claim.\n\n" : "\"We need a chain of evidence that survives a frightened witness changing their mind. No one gets rescued by a story the claimant can dismiss.\"\n\n");
+            outputText("Zenni spreads three leads across the table: the seal used to send the cart through the checkpoint, the route sheet, and the brass tube that carried the transfer papers.\n\n");
+            outputText(int(flags[kFLAGS.ZENNI_FAMILY_ROUTE]) == 2 ? "Zenni sets the route sheet on top of the depot map. \"If the cart draws a crowd, they can throw the only sample off the cliff and sell a copy of my notes somewhere else. We find the people they paid, learn when the watch changes, and reach the depot before anyone has a reason to move it.\"\n\n" : "\"We need to know who put the cart through, where it stopped, and who signed for it. Once we have that, we can bring the work home and give the magistrate something Vey can't explain away.\"\n\n");
             menu();
             if((int(flags[kFLAGS.ZENNI_FAMILY_OBJECTIVES]) & 1) == 0) addButton(0,"Seal rubbing",this.familyClue,0);
             if((int(flags[kFLAGS.ZENNI_FAMILY_OBJECTIVES]) & 2) == 0) addButton(1,"Road schedule",this.familyClue,1);
@@ -913,8 +943,8 @@ package classes.Scenes.NPCs
          }
          if(act == 2)
          {
-            outputText("The depot sits on a shelf of rock above the tide line. Its chain winch carries supply crates and locks the lower gate. Four different controls have to be handled before the captive rooms can be opened without sealing the only exit.\n\n");
-            outputText("Each daughter has taken a different part of the operation: Seraphine is working the witness ledger, Vespera is inside the lock gallery, Cindra is preparing the winch, and Frostwhisper is reading the pressure seal. Their work is already changing what the claimant can do here.\n\n");
+            outputText("Vey's depot sits on a shelf above the tide line. The night clerk tells you that Vey locked the thief below after the sample went missing. The enforcer has the trial notebook. Getting down to the cells and back out through the yard will take all four sisters.\n\n");
+            outputText("Seraphine heads for the ledger, Vespera ducks into the lock gallery, Cindra climbs to the winch, and Frostwhisper follows the pipes to the pressure door.\n\n");
             menu();
             var objectives:int = int(flags[kFLAGS.ZENNI_FAMILY_OBJECTIVES]);
             if((objectives & 1) == 0) addButton(0,"Witness ledger",this.familyObjective,0);
@@ -929,17 +959,17 @@ package classes.Scenes.NPCs
          {
             if((int(flags[kFLAGS.ZENNI_FAMILY_OBJECTIVES]) & 16) != 0)
             {
-               outputText("The enforcer has surrendered. The witnesses are clear of the cells, and the thief has agreed to testify. Zenni has arranged a wagon, a safe room, and copies of the ledger for the magistrate. The transfer costs 200 gems and a day.\n\n");
+               outputText("Zenni has her notebook and sample. The thief has agreed to testify against Vey, and the witnesses are waiting in the yard. A guarded wagon, a safe room, and the trip to the magistrate cost 2,000 gems and a day.\n\n");
                menu();
-               if(player.gems >= 200) addButton(0,"Arrange transfer",this.finishSafeTransfer);
-               else addButtonDisabled(0,"Arrange transfer","You need 200 gems to fund the transfer.");
+               if(player.gems >= SAFE_TRANSFER_GEM_COST) addButton(0,"Arrange transfer",this.finishSafeTransfer);
+               else addButtonDisabled(0,"Arrange transfer","You need 2,000 gems for protected transport.");
                addButton(14,"Back",this.returnToMain);
                return;
             }
-            outputText("The depot is open, and the claimant's enforcer is waiting beside the water-rights register. The people inside can leave as soon as the guards are disarmed. The ledger and the contract are within reach.\n\n");
-            outputText((int(flags[kFLAGS.ZENNI_FAMILY_ROUTE]) == 2 ? "Zenni studies the enforcer's stance. \"They have been paid to mistake obedience for safety. We will remove the first advantage, then make the owner answer in person.\"" : "Zenni checks that the witness route is clear. \"Keep the exit open. Their guards are still people with a choice, even if the claimant has made that choice expensive.\"") + "\n\n");
+            outputText("Below the pressure door, the thief points Frostwhisper toward a drain where they hid the sample. They'd seen the buyer's demand for a live demonstration and tried to trade the sample for safe passage. Vey locked them in instead. Frostwhisper brings the sample up from the holding room. Out in the yard, Vey's enforcer stands between you and the dispatch case with Zenni's notebook inside.\n\n");
+            outputText((int(flags[kFLAGS.ZENNI_FAMILY_ROUTE]) == 2 ? "Zenni checks the mark on the recovered case, then looks toward the western gate. \"Vey kept the notebook with his best guard and sent the thief below. He expected to sell half my work and then buy the other half back with a threat. We have the sample now. Take the case intact. I want Vey to see exactly how much of his bargain is left.\"" : "Zenni checks the case in Frostwhisper's hands. \"That's mine. Good work. Keep the exit clear. If we can get the notebook without hurting anyone else, I would like that very much.\"") + "\n\n");
             menu();
-            if(int(flags[kFLAGS.ZENNI_FAMILY_ROUTE]) == 1) outputText("The magistrate can take the witnesses and records once the enforcer is dealt with. Set aside 200 gems and a day for the transfer.\n\n");
+            if(int(flags[kFLAGS.ZENNI_FAMILY_ROUTE]) == 1) outputText("The magistrate can take the witnesses and records after the fight. Set aside 2,000 gems and a day for the transfer.\n\n");
             addButton(0,"Confront the enforcer",this.startClaimantFinal);
             addButton(14,"Back",this.returnToMain);
             return;
@@ -947,22 +977,51 @@ package classes.Scenes.NPCs
          this.returnToMain();
       }
 
-      private function beginFamilyCampaign(param1:int) : void
+      private function answerCliffOpinion(opinion:int) : void
       {
-         if(flags[kFLAGS.ZENNI_FAMILY_ROUTE] != 0 || flags[kFLAGS.ZENNI_FAMILY_CAMPAIGN_COMPLETE] > 0 || flags[FOLLOWER] == 0 || flags[TRIAL_WON] == 0 || !this.isPerfected() || flags[BETRAYED] > 0)
+         if(!this.canDiscussCliffDocket() || flags[kFLAGS.ZENNI_FAMILY_ROUTE] != 0 || flags[kFLAGS.ZENNI_FAMILY_CAMPAIGN_COMPLETE] > 0 || opinion != this.currentCliffOpinion())
          {
             this.familyCampaignMenu();
             return;
          }
-         if((param1 != 1 && param1 != 2) || (param1 == 1 && player.cor > 20) || (param1 == 2 && player.cor < 80))
+         if(opinion == 0)
          {
-            this.familyCampaignMenu();
+            clearOutput();
+            outputText("\"Get your work back first,\" you say. \"I haven't decided how far I'd go after the people who took it.\"\n\n");
+            outputText("Zenni closes one latch on the empty case, then the other. \"Then I won't send anyone into the depot on half an agreement. I'll keep watch on the road. Tell me when you've made up your mind.\"\n\n");
+            menu();
+            addButton(0,"Leave it for now",this.returnToMain);
             return;
          }
-         flags[kFLAGS.ZENNI_FAMILY_ROUTE] = param1;
+
+         flags[kFLAGS.ZENNI_FAMILY_ROUTE] = opinion;
          flags[kFLAGS.ZENNI_FAMILY_ACT] = 1;
          flags[kFLAGS.ZENNI_FAMILY_OBJECTIVES] = 0;
-         this.familyCampaignMenu(param1 == 2 ? "Zenni folds the map along the claimant's boundary. \"They have mistaken our patience for permission. We will take their depot, make them withdraw, and then decide what they owe.\"" : "Zenni copies the map and seals the original in a dry case. \"We keep the evidence, get the people out, and make the claimant face the magistrate with the full ledger.\" Seraphine volunteers to start with the witness names.");
+         this.familyCampaignMenu(opinion == 2 ?
+            "\"Vey thought he could set a price on what you made. Take it back, and make him answer for putting it up for sale.\"\n\nZenni lays the cart route across the empty case and holds it flat with two claws. \"He chose my work, my door, and a courier he could afford to lose. That tells me who he thinks will pay for this. We will take apart his deal in front of his buyers. Then I will decide what Vey and the thief are worth to me.\"" :
+            "\"Get the notebook and sample back. If anyone saw the theft, get them somewhere safe and bring the evidence to the magistrate.\"\n\nZenni takes a clean case off the shelf. \"Yes. I want the work back. I also want the person driving that cart to be able to tell us who sent it.\" She tests the new latch twice. \"There. One part of the day ought to go according to plan.\"");
+      }
+
+      private function cliffDocketAftermath() : void
+      {
+         clearOutput();
+         if(int(flags[kFLAGS.ZENNI_FAMILY_ROUTE]) == 2)
+         {
+            outputText("The buyers' withdrawals are folded beneath the ledger. Zenni sets a new page beside them, with a line for Vey and a line for the thief. Both are marked present. \"They have had ample opportunity to tell me what they are willing to give,\" she says, opening the lower door. \"We are past that part of the arrangement.\"\n\n");
+            if(flags[kFLAGS.ZENNI_THIEF_HELD] > 0) {
+               menu();
+               if(this.atCamp) addButton(0,"Visit Lab",this.enterLab);
+               else addButton(0,"Calibration",this.captiveStudyMenu);
+               addButton(14,"Back",this.familyCampaignMenu);
+               return;
+            }
+         }
+         else
+         {
+            outputText("A letter from the magistrate lies beside Zenni's recovered notebook. The depot clerks have collected their pay out of the seized deposit. Vey has to appear again tomorrow to identify the buyer. The thief has left under escort, free to make a new start. Zenni wipes a spot of ink from the old notebook and turns back to her work.\n\n");
+         }
+         menu();
+         addButton(0,"Back",this.familyCampaignMenu);
       }
 
       private function familyClue(param1:int) : void
@@ -976,15 +1035,15 @@ package classes.Scenes.NPCs
          flags[kFLAGS.ZENNI_FAMILY_OBJECTIVES] = int(flags[kFLAGS.ZENNI_FAMILY_OBJECTIVES]) | bit;
          if(param1 == 0)
          {
-            this.familyCampaignMenu("You take a charcoal rubbing of the seal and compare it with the magistrate's public notices. Seraphine catches the forged edge: the paper stock is local, but the impression is from a claimant's private press. The document can be authenticated.");
+            this.familyCampaignMenu("You take a rubbing of the seal and lay it beside the transfer slips on Zenni's bench. Seraphine catches a flaw on the edge. It matches the seal on a tariff notice signed by Factor Oren Vey. Someone used his private press to make the trip look official.");
          }
          else if(param1 == 1)
          {
-            this.familyCampaignMenu("Vespera follows the road schedule through three dead drops and finds the missing guard rotation. The posted watch is a decoy. The real shift change comes at low tide.");
+            this.familyCampaignMenu("Vespera traces the cart's route to a switchback above Vey's depot. She shows you the wagon ruts where the driver left the marked road. The watch posted on the route sheet is a decoy. His scout changes posts at low tide.");
          }
          else
          {
-            this.familyCampaignMenu("Cindra finds the removed page caught inside the brass tube's lining. It names the claimant's buyer and the local clerk who has been paid to misfile the contracts.");
+            this.familyCampaignMenu("Cindra works a folded page loose from the lining of the brass tube. The signature is Vey's. He has already taken a 50,000-gem deposit from the buyer. A line in his own hand promises the thief 5,000 gems from his share when the sale closes.");
          }
       }
 
@@ -996,53 +1055,66 @@ package classes.Scenes.NPCs
             return;
          }
          clearOutput();
-         outputText("At the switchback above the depot, a claimant scout reaches for the alarm line. Frostwhisper pins its brass guide with a narrow ribbon of ice while Vespera takes the path behind them. The scout turns, sees you, and draws a blade.\n\n");
+         outputText("At the switchback above the depot, Vey's scout reaches for the alarm line. Frostwhisper pins its brass guide with a narrow ribbon of ice while Vespera takes the path behind them. The scout turns, sees you, and draws a blade.\n\n");
          startCombat(new ClaimantOpponent(false));
       }
 
       public function afterClaimantVictory(enforcer:Boolean) : void
       {
-         CoC.instance.inCombat = false;
-         player.clearStatuses(false);
-         statScreenRefresh();
-         clearOutput();
-         if(!enforcer && int(flags[kFLAGS.ZENNI_FAMILY_ACT]) == 1)
+         var act:int = int(flags[kFLAGS.ZENNI_FAMILY_ACT]);
+         var route:int = int(flags[kFLAGS.ZENNI_FAMILY_ROUTE]);
+         var objectives:int = int(flags[kFLAGS.ZENNI_FAMILY_OBJECTIVES]);
+         if(!CoC.instance.inCombat || !(CoC.instance.monster is ClaimantOpponent) || flags[kFLAGS.ZENNI_FAMILY_CAMPAIGN_COMPLETE] > 0 || (route != 1 && route != 2))
+         {
+            return;
+         }
+
+         if(!enforcer && act == 1 && (objectives & 7) == 7)
          {
             flags[kFLAGS.ZENNI_FAMILY_ACT] = 2;
             flags[kFLAGS.ZENNI_FAMILY_OBJECTIVES] = 0;
-            outputText("The scout drops the alarm line and gives up the route sheet. Vespera secures the switchback while Frostwhisper seals the alarm casing. No one has been warned at the depot. The four daughters split the work among themselves and move before the tide changes.\n\n");
+            clearOutput();
+            outputText("The scout drops the alarm line and gives up the depot roster. Vespera secures the switchback while Frostwhisper seals the alarm casing. Vey is expecting word that the road is clear. The four daughters split up before anyone comes to see why the scout hasn't reported.\n\n");
          }
-         else if(enforcer && int(flags[kFLAGS.ZENNI_FAMILY_ACT]) == 3 && flags[kFLAGS.ZENNI_FAMILY_CAMPAIGN_COMPLETE] == 0)
+         else if(enforcer && act == 3 && (objectives & 31) == 15)
          {
-            if(int(flags[kFLAGS.ZENNI_FAMILY_ROUTE]) == 1)
+            flags[kFLAGS.ZENNI_FAMILY_OBJECTIVES] = objectives | 16;
+            clearOutput();
+            if(route == 1)
             {
-               flags[kFLAGS.ZENNI_FAMILY_OBJECTIVES] = int(flags[kFLAGS.ZENNI_FAMILY_OBJECTIVES]) | 16;
-               this.familyCampaignMenu("The enforcer yields the register. Cindra lowers the lift, Seraphine leads the witnesses out, and Vespera brings back the payment list. Frostwhisper closes the pressure door behind the last person out.");
-               return;
+               outputText("The enforcer drops his polearm. Zenni opens the case and checks the notebook against the mark on her sample. Vey comes out of the counting room and offers to reopen the road if you hand him the ledger. You keep the evidence. Seraphine brings the thief out through the yard. They agree to testify once the magistrate can guarantee their safety.\n\n");
             }
-            if(int(flags[kFLAGS.ZENNI_FAMILY_ROUTE]) == 2)
+            else
             {
                flags[kFLAGS.ZENNI_THIEF_HELD] = 1;
-               outputText("The enforcer yields the register. Zenni makes the claimant sign away the water rights and empties the escrow into the district's maintenance fund. By nightfall, every competing buyer has a copy of the payment register. The guards who lowered their arms walk out.\n\n");
-               outputText("The thief offers to name everyone involved. Zenni lays the register open in front of them. \"I have the names. What I lack is a reason to let you sell them twice.\" She has the thief taken to the lower laboratory. They refuse to be studied. She enters their refusal in the log and orders a baseline reading anyway. The daughters object. Zenni keeps the key.\n\n");
+               outputText("Vey comes out of the counting room when his enforcer falls. He offers his depot and the names of his buyers while Zenni checks the last page of her notebook. She leaves him standing until she's matched the notebook to the mark on her recovered sample.\n\n");
+               outputText("\"You offered someone my work for a quarter of a million gems,\" she says. \"The buyer put fifty thousand in escrow while you looked for someone to demonstrate it on. I have the ledger that tells me who paid you. I have what you promised them. You will cancel the sale in front of them, and tell me every name you left off the page. I will hold the deposit while they sign their withdrawal. If they want to dispute it, they can explain what they were buying.\"\n\n");
+               outputText("Vey does as she tells him. The buyers put their names on the withdrawal. When the last of them leaves, Vey reaches for his coat. Zenni sets one hand on it.\n\n");
+               outputText("\"You have settled what you owe your buyers. I have work for you and the person you sent through my door.\" She turns the recovered notebook so the thief can see it. \"Neither of you will be leaving the lower lab. I am continuing my living genetic study. Both of you will be subjects.\"\n\n");
+               outputText("Vey demands to be let go. The thief refuses outright. Zenni waits for both to finish, then asks her daughters who will take the first shift. Seraphine opens a new ledger. Vespera picks up both keys. Cindra takes the bench beside Zenni, and Frostwhisper asks where she wants the second subject brought. All four go downstairs with her.\n\n");
                this.finishFamilyCampaign();
             }
          }
-         menu();
-         addButton(0,"Continue",this.familyCampaignMenu);
+         else
+         {
+            return;
+         }
+         // The next act or transfer state is recorded before awarding the fight.
+         cleanupAfterCombat(this.familyCampaignMenu);
+         statScreenRefresh();
       }
 
       private function finishSafeTransfer() : void
       {
-         if(int(flags[kFLAGS.ZENNI_FAMILY_ACT]) != 3 || int(flags[kFLAGS.ZENNI_FAMILY_ROUTE]) != 1 || (int(flags[kFLAGS.ZENNI_FAMILY_OBJECTIVES]) & 16) == 0 || player.gems < 200)
+         if(int(flags[kFLAGS.ZENNI_FAMILY_ACT]) != 3 || int(flags[kFLAGS.ZENNI_FAMILY_ROUTE]) != 1 || (int(flags[kFLAGS.ZENNI_FAMILY_OBJECTIVES]) & 16) == 0 || player.gems < SAFE_TRANSFER_GEM_COST)
          {
             this.familyCampaignMenu();
             return;
          }
-         player.gems -= 200;
+         player.gems -= SAFE_TRANSFER_GEM_COST;
          flags[kFLAGS.ZENNI_THIEF_HELD] = 0;
          clearOutput();
-         outputText("You hand over 200 gems for the wagon, ledger copies, and shelter. By the following day, the magistrate has heard the thief's testimony and accepts the forged contract into evidence. The guards are free to go, and the thief leaves alive under the magistrate's protection.\n\n");
+         outputText("You hand over 2,000 gems for the guarded wagon, ledger copies, and shelter. By the following day, the thief is free under the magistrate's protection. Vey loses the depot and is summoned to testify about the buyers. The magistrate seizes the 50,000-gem deposit for restitution. Zenni brings her sample and notebook home. The buyer never pays the remaining 200,000 gems.\n\n");
          this.finishFamilyCampaign();
          statScreenRefresh();
          doNext(this.returnFromSafeTransfer);
@@ -1094,12 +1166,12 @@ package classes.Scenes.NPCs
          switch(objective)
          {
             case 0:
-               outputText(corrupt ? "Seraphine finds payments to the clerk beneath a false leaf in the ledger. The names of the witnesses are on the facing page. Zenni wants the buyer list made public. Seraphine lays a blotter across the witnesses' names and waits for you to choose what to take." : "Seraphine spots missing names in the witness ledger. The counterfoils in the binding still record who was brought here. She holds the cracked spine open and passes you a sheet of impression paper.");
+               outputText(corrupt ? "Seraphine lifts a false leaf in the ledger and finds the buyer's payment alongside Vey's signature. The contract calls for 250,000 gems and exclusive access to the research, with 200,000 still due after a live demonstration. The names of the witnesses are on the facing page. She places a hand over them. The buyer's name is the one Zenni needs to force a withdrawal." : "Seraphine finds Vey's contract in the witness ledger. The buyer offered 250,000 gems for exclusive access to the research, with 200,000 still due after a live demonstration. The last page has been stripped of the names of the people who saw the deal. The counterfoils in the binding still record them. Seraphine holds the cracked spine open and passes you a sheet of impression paper.");
                addButton(0,corrupt ? "Copy the payments" : "Lift the counterfoils",this.resolveFamilyObjective,objective,true);
                addButton(1,corrupt ? "Copy both pages" : "Copy the last page",this.resolveFamilyObjective,objective,false);
                break;
             case 1:
-               outputText(corrupt ? "Vespera points out two lines under the lock gallery. One runs to the claimant's wagon gate, the other to the tunnel people are using to leave. She can jam one gate from here." : "Vespera points to the inside release and the pull chain beside it. The release opens the exit. The chain is newly oiled and runs back toward the guard post.");
+               outputText(corrupt ? "Vespera points out two lines under the lock gallery. One runs to Vey's wagon gate, the other to the tunnel people are using to leave. She can jam one gate from here." : "Vespera points to the inside release and the pull chain beside it. The release opens the exit. The chain is newly oiled and runs back toward the guard post.");
                addButton(0,corrupt ? "Jam the foot tunnel" : "Pull the chain",this.resolveFamilyObjective,objective,false);
                addButton(1,corrupt ? "Jam the wagon gate" : "Hold the inside release",this.resolveFamilyObjective,objective,true);
                break;
@@ -1128,7 +1200,7 @@ package classes.Scenes.NPCs
          var corrupt:Boolean = int(flags[kFLAGS.ZENNI_FAMILY_ROUTE]) == 2;
          if(!correct)
          {
-            var setbacks:Array = [corrupt ? "Seraphine stops your hand. \"The claimant already sold their names once. I won't help do it again.\"" : "Seraphine checks your copy and shows you the gaps. The missing names are on the counterfoils.",
+            var setbacks:Array = [corrupt ? "Seraphine stops your hand. \"The buyer paid Vey. That's the page we need. Leave the names of the witnesses off our copy so Vey can't tell which of them talked.\"" : "Seraphine checks your copy and shows you the gaps. The missing names are on the counterfoils.",
                corrupt ? "Vespera stops the lever halfway. There are people coming through the foot tunnel." : "Vespera catches your wrist. The chain runs to the alarm, where a guard is waiting for it to move.",
                "Cindra takes her hand off the pawl. It starts to give under the weight of the lift. She braces it and tells you to pick the other fitting.",
                "Frostwhisper thaws the valve before the pressure rises any further. \"Keep that one open. We need to close the leak.\""];
@@ -1136,10 +1208,10 @@ package classes.Scenes.NPCs
             return;
          }
          flags[kFLAGS.ZENNI_FAMILY_OBJECTIVES] = int(flags[kFLAGS.ZENNI_FAMILY_OBJECTIVES]) | bit;
-         var reports:Array = [corrupt ? "Seraphine makes two copies of the payments and strikes out the witnesses' identities. The resulting list puts the full bribe on the claimant's accounts." : "You lift the missing names from the binding. Seraphine checks them with the people in the holding rooms and gives each witness their own copy.",
-            corrupt ? "Vespera jams the claimant's wagon gate. The foot tunnel stays clear. The claimant will have to come past Zenni to leave the depot." : "Vespera slips the inside release, then wedges the door open while you take your hand off the catch. The captives have a way out that the guards cannot close.",
+         var reports:Array = [corrupt ? "Seraphine makes two copies of the payments and strikes out the witnesses' identities. The resulting list ties the buyer's payment to Vey, with no way for him to tell who led you to the book." : "You lift the missing names from the binding. Seraphine checks them with the people in the holding rooms and gives each witness their own copy.",
+            corrupt ? "Vespera jams Vey's wagon gate. The foot tunnel stays clear. Vey will have to come past Zenni to leave the depot." : "Vespera slips the inside release, then wedges the door open while you take your hand off the catch. The captives have a way out that the guards cannot close.",
             "Cindra heats the brass pin and pulls it free while you hold the loose end of the chain. The guards can no longer slam the lift shut from the yard.",
-            "You call out each reading as Frostwhisper freezes the cracked seam. The gauge settles. You mark the interval she can keep the pressure door open long enough to clear the last cell."];
+            "You call out each reading as Frostwhisper freezes the cracked seam. The gauge settles. She holds the pressure door open so you can reach Vey's holding room, where the thief is waiting."];
          this.familyCampaignMenu(String(reports[objective]));
       }
 
@@ -1160,7 +1232,7 @@ package classes.Scenes.NPCs
             return;
          }
          clearOutput();
-         outputText("The last lock turns. The claimant's enforcer steps into the narrow yard with a hooked polearm and a strip of the contract wrapped around one wrist. Cindra takes the winch controls, Seraphine moves the witnesses behind cover, Vespera watches the side doors, and Frostwhisper keeps the pressure seal from closing. Zenni meets the enforcer at the center of the yard.\n\n");
+         outputText("The last lock turns. Vey's enforcer lifts a hooked polearm and pushes the dispatch case containing Zenni's notebook behind his heel. Cindra holds the winch, Seraphine moves the witnesses behind cover, Vespera watches the side doors, and Frostwhisper carries the recovered sample clear of the yard. Zenni leaves you room to move.\n\n");
          startCombat(new ClaimantOpponent(true));
       }
 
@@ -1425,7 +1497,7 @@ package classes.Scenes.NPCs
             case 2:
                if(flags[kFLAGS.ZENNI_THIEF_HELD] > 0)
                {
-                  outputText("Zenni lays out a map and points to two marks. \"The Queen wanted obedience. The Tower wanted answers, whether I could bear the experiments or not.\" She folds the map before you can speak. \"I know what it is to be treated as material. I know what the thief refused. I chose the result anyway. I will not call that consent, and I will not pretend I was confused.\" Her eyes settle on the lower-lab door. \"My daughters keep their own keys. I will not make them pay for my decision.\"\n\n");
+                  outputText("Zenni lays out a map and points first to the Harpy Queen's court, then to the tower. \"My mother thought being family made me hers to command. The Tower thought being curious made me theirs to use. Vey thought a deposit made him the owner of my work.\" She folds the map. \"I know what it is to hear a lock turn behind you. When I turned it on those two, I understood exactly what I was doing. So did my daughters when they came downstairs.\"\n\n");
                }
                else
                {
@@ -1475,7 +1547,7 @@ package classes.Scenes.NPCs
          outputText("\"The experiment was an accident. They are not mistakes. They are people, and I am responsible for their care. They get to decide who they become.\" She glances toward the chairs. \"I am their mother. I am still learning how to do that properly.\"\n\n");
          if(int(flags[kFLAGS.ZENNI_FAMILY_ROUTE]) == 2 && flags[kFLAGS.ZENNI_FAMILY_CAMPAIGN_COMPLETE] > 0)
          {
-            outputText("The room has changed since the depot. Seraphine keeps a copy of the captive's recorded refusal beside every reading. Vespera carries the duplicate lower-lab key and checks that the lock opens from both sides. Cindra tells Zenni plainly that the captive should be released. Frostwhisper stays near the monitor so the captive's safety does not become an afterthought. Zenni hears each of them. She does not change her decision.\n\n");
+            outputText("There are five places marked on the study roster beside the kettle. Seraphine has written the questions she will ask Vey and the thief. Vespera keeps the two room keys on her own ring. Cindra has put her name down for the next trial, and Frostwhisper has already booked tomorrow's session. Each daughter signed for herself.\n\n");
          }
          if(this.isPerfected())
          {
@@ -1520,7 +1592,20 @@ package classes.Scenes.NPCs
          var portraits:Array = [SpriteDb.s_zenniSeraphine,SpriteDb.s_zenniVespera,SpriteDb.s_zenniEmber,SpriteDb.s_zenniFrostwhisper];
          spriteSelect(Class(portraits[which]));
          clearOutput();
-         outputText(String(pages[which][page]) + "\n\n");
+         if(flags[kFLAGS.ZENNI_FAMILY_ROUTE] == 2 && flags[kFLAGS.ZENNI_THIEF_HELD] > 0)
+         {
+            var studyReplies:Array = [
+               "Seraphine puts a bookmark into Vey's interview. \"He thinks an answer is something he can trade. I let him finish because I wanted to know what he thought he still owned.\" She takes the next blank sheet. \"I will ask the thief that tomorrow.\"",
+               "Vespera separates the keys on her ring by touch. \"Vey keeps telling me what he paid the thief. The thief keeps telling me what Vey promised.\" She closes her fist around both keys. \"Neither has anything I need to buy.\"",
+               "Cindra warms the kettle and reads tomorrow's roster without looking away from the steam. \"Vey asked me to stop once. I asked Mother if she'd seen what she needed. She hadn't. So I kept going.\"",
+               "Frostwhisper sets two thin notebooks beside each other. \"Their changes are diverging. If we sent either one away, the comparison would end there.\" She writes both names on tomorrow's page."
+            ];
+            outputText(String(studyReplies[which]) + "\n\n");
+         }
+         else
+         {
+            outputText(String(pages[which][page]) + "\n\n");
+         }
          if(flags[BETRAYED] > 0)
          {
             outputText("The room is quiet; the argument with Zenni has changed things for everyone.\n\n");
@@ -1553,20 +1638,15 @@ package classes.Scenes.NPCs
          if(int(flags[kFLAGS.ZENNI_FAMILY_ROUTE]) == 2 && flags[kFLAGS.ZENNI_THIEF_HELD] == 0)
          {
             clearOutput();
-            outputText("Zenni lays the forged seal beside a copy of the contract. \"The claimant wagered that no one on these cliffs could answer a signature with anything stronger. I intend to make that wager expensive.\" She closes the studies ledger before you can see whether there is a name on the next page.\n\n");
+            outputText("Zenni lays the forged seal beside a copy of the contract. \"Vey wagered that his signature could sell work he had never touched. I intend to make that wager expensive.\" She closes the studies ledger before you can see whether there is a name on the next page.\n\n");
             this.talkOptions();
             return;
          }
          if(int(flags[kFLAGS.ZENNI_FAMILY_ROUTE]) == 2)
          {
-            if(this.talkFollowup(kFLAGS.ZENNI_TALK_ETHICS,["You ask about the locked lower room. Zenni opens the ledger to the first session. \"They said no. I wrote it down before I started. I knew exactly what the answer was.\" She closes the page. \"I did not mistake a useful result for permission. I decided the result mattered more.\n\n","You ask what the claimant's people can expect from her. \"A choice, first. A warning, once. If they threaten my daughters or try to put the witnesses back behind that gate, the consequences become deliberate. I want them to understand who ordered it, who was paid, and what happens next. Fear without a name is wasteful.\"\n\n","You ask whether her daughters' objections can change her mind. Zenni looks toward the hall. \"They can tell me I am wrong. They can keep their keys and refuse to take part. I will protect them from the claimant, and I will not make them carry the blame for my choice. They cannot make me call the thief's refusal an agreement.\"\n\n"]))
-            {
-               return;
-            }
             clearOutput();
-            outputText("You ask whether she still believes in the limits she used to defend. Zenni closes the ledger. \"I believe in limits. I choose who they protect.\"\n\n");
-            outputText("She taps the record of the captive's refusal. \"This person is alive because I need the work to continue. The guards were allowed to stand down. The witnesses were allowed to leave. The distinction is intentional.\"\n\n");
-            outputText("Her voice stays level. \"The people who threaten my daughters will learn what their choices cost. The people who stay out of it will be left alone. I do not need a room full of bodies. I need the next person to decide the contract is not worth signing.\"\n\n");
+            outputText("Zenni puts two refusal forms beside the sale agreement. Vey signed the agreement himself. The refusals are in two different hands. \"He told his buyers he had secured a living demonstration. He thought there would always be somebody else in the room when it happened.\" She files all three sheets in the same ledger.\n\n");
+            outputText("\"They both said no. I understood them the first time.\" Zenni rests a lower hand on the cover. \"I have four daughters who came downstairs of their own accord. They brought me questions that cannot be answered after we let the subjects walk out. So they will stay.\"\n\n");
             this.talkOptions();
             return;
          }
@@ -1691,15 +1771,15 @@ package classes.Scenes.NPCs
          if(int(flags[kFLAGS.ZENNI_FAMILY_ROUTE]) == 2 && flags[kFLAGS.ZENNI_THIEF_HELD] == 0)
          {
             clearOutput();
-            outputText("Zenni draws four lines on the depot map. Each leads to a different exit. \"My daughters each know how to leave on their own. I trust them enough to give them that choice. The claimant has built a different sort of loyalty. Let us see what theirs costs when the gates open.\"\n\n");
+            outputText("Zenni draws four lines on the depot map. Each leads to a different exit. \"My daughters each know how to leave on their own. I trust them enough to give them that choice. Vey has built a different sort of loyalty. Let us see what theirs costs when the gates open.\"\n\n");
             this.talkOptions();
             return;
          }
          if(int(flags[kFLAGS.ZENNI_FAMILY_ROUTE]) == 2)
          {
             clearOutput();
-            outputText("You ask whether her daughters still trust her. Zenni does not look away. \"Not in the way they did. Seraphine records the refusal. Vespera keeps the key. Cindra argues with me to my face. Frostwhisper watches the monitor.\"\n\n");
-            outputText("She checks the lower-lab latch from the outside. \"I will not ask them to forgive it, and I will not let the claimant use them to reach me. Their anger is theirs. The choice was mine.\"\n\n");
+            outputText("You ask how she knows her daughters will stand by her. Zenni turns the duty sheet so you can see the names. \"I asked for no promises. I set the first session, left four empty spaces, and watched them fill those spaces themselves.\"\n\n");
+            outputText("She gives the sheet back to Vespera as she passes. \"They know what they chose. I trust them to keep the door closed, and they trust me to open it for them. Vey is welcome to consider that distinction from his side of it.\"\n\n");
             this.talkOptions();
             return;
          }
@@ -2250,6 +2330,18 @@ package classes.Scenes.NPCs
          outputText("Zenni\'s notebook lies open under a heading: <b>Four Paths</b>. There is a little star beside it, crossed out and drawn again. Another page, marked <b>Phoenix Rebirth — completed</b>, records the Angeloid Soul Residue she worked with before meeting you and the recovery response she adapted to her own phoenix biology. She has written: No further specimen required.\n\n");
          outputText("Four living threads against the night,\nA scale, a riddle, song, and bite.\nNot stolen blood, nor borrowed pain,\nBut trust enough to try again.\n\n");
          outputText("At the bottom, squeezed into the margin, she wrote: \"Remember to thank people who actually help. Preferably before they leave.\"\n\n");
+         if(this.canDiscussCliffDocket())
+         {
+            var act:int = int(flags[kFLAGS.ZENNI_FAMILY_ACT]);
+            var objectives:int = int(flags[kFLAGS.ZENNI_FAMILY_OBJECTIVES]);
+            outputText("<b>Cliff docket:</b> ");
+            if(act == 0) outputText("Zenni wants your opinion about the theft. Speak with her here or at camp.\n\n");
+            else if(act == 1) outputText("Check the seal, cart route, and transfer papers. Find Vey's scout above the depot.\n\n");
+            else if(act == 2) outputText("Help the four sisters get into the depot and recover Zenni's research.\n\n");
+            else if(act == 3 && (objectives & 16) != 0) outputText("Arrange protected transport to the magistrate for 2,000 gems and a day.\n\n");
+            else if(act == 3) outputText("Confront Vey's enforcer and recover the trial notebook.\n\n");
+            else outputText("Zenni has recovered her work. Return to the docket to see what followed the sale.\n\n");
+         }
          outputText("<b>Hollow Star containment annex</b>: Hidden stair in the Cliffs, with directions available at my laboratory.\n");
          var _loc1_:int = Math.max(0,Math.min(10,int(flags[kFLAGS.ZENNI_STAR_ENCOUNTERS])));
          var _loc2_:int = 0;
@@ -2556,7 +2648,7 @@ package classes.Scenes.NPCs
          addButton(9,"Upstairs",this.returnToMain);
          if(flags[kFLAGS.ZENNI_THIEF_HELD] > 0)
          {
-            addButton(10,"Calibration",this.captiveStudyMenu).hint("Review Zenni's continuing live study in the locked lower room.");
+            addButton(10,"Calibration",this.captiveStudyMenu).hint("Visit the locked room where Zenni and her daughters are experimenting on Vey and the thief.");
          }
       }
 
@@ -2568,20 +2660,22 @@ package classes.Scenes.NPCs
             this.lowerLab();
             return;
          }
-         outputText("Behind the lower laboratory's inner lock, the thief is strapped into a standing restraint frame. A monitor tracks pulse, breathing, and the response to the current compound. The captive is awake and asks to be released. Zenni writes down the request, checks the gauges, and does not open the door.\n\n");
-         outputText("Study sessions are live, deliberate, and non-consensual. The captive remains held whether a session is run today or not. Count recorded: " + int(flags[kFLAGS.ZENNI_STUDY_COUNT]) + "." + (flags[kFLAGS.ZENNI_SUBJECT_SYNTHESIS] > 0 ? " Subject Synthesis is already calibrated; further sessions do not stack its combat effect." : " Three sessions are required to calibrate Subject Synthesis.") + "\n\n");
+         outputText("Below the laboratory, Vespera unlocks the outer door. Beyond it, Oren Vey and the thief are still held in adjoining rooms. Each can hear the other. Seraphine takes her seat between the two doors with a blank interview sheet.\n\n");
+         outputText("Vey asks how long she means to keep him. Zenni checks tomorrow's roster before she answers. \"Tomorrow, certainly. After that I will be able to tell you what I need from the day after.\" The thief tells her they are done. Zenni sets both room keys beside Vespera. \"You are both here for the same reason now. The study is mine. I will say when it ends.\"\n\n");
+         outputText("<b>Sessions recorded:</b> " + int(flags[kFLAGS.ZENNI_STUDY_COUNT]) + ". " + (flags[kFLAGS.ZENNI_SUBJECT_SYNTHESIS] > 0 ? "Subject Synthesis is complete. Its combat effect does not stack." : "Subject Synthesis unlocks after the third session.") + "\n");
+         outputText("<b>Daily session:</b> " + CALIBRATION_GEM_COST + " gems and one healing herb for both subjects.\n\n");
          menu();
          if(int(flags[kFLAGS.ZENNI_LAST_STUDY_DAY]) == this.studyDayKey())
          {
             addButtonDisabled(0,"Begin a session","Zenni has already run a session today.");
          }
-         else if(player.gems < 100 || !player.hasItem(consumables.HEALHERB,1))
+         else if(player.gems < CALIBRATION_GEM_COST || !player.hasItem(consumables.HEALHERB,1))
          {
-            addButtonDisabled(0,"Begin a session","A session uses 100 gems and one healing herb.");
+            addButtonDisabled(0,"Begin a session","A session uses " + CALIBRATION_GEM_COST + " gems and one healing herb.");
          }
          else
          {
-            addButton(0,"Begin a session",this.studyCaptive);
+            addButton(0,"Begin a session",this.studyCaptive).hint("Cost: " + CALIBRATION_GEM_COST + " gems and one healing herb.");
          }
          addButton(1,"Inspect the readings",this.captiveReadings);
          addButton(14,"Back",this.lowerLab);
@@ -2590,15 +2684,15 @@ package classes.Scenes.NPCs
       private function captiveReadings() : void
       {
          clearOutput();
-         outputText("The monitor shows a stable pulse and a repeated stress response whenever Zenni changes the compound. The captive describes the pain and asks her to stop. Zenni marks both statements in the ledger. She has made no attempt to disguise the response as consent.\n\n");
-         outputText("A second page records three separate aims: identify the response threshold, find a stable interruption point, and learn whether the resulting pattern can be reproduced. The final page is headed SUBJECT SYNTHESIS.\n\n");
+         outputText("Two ledgers sit open side by side. Oren Vey used to ask whether he could buy his way out. The thief used to ask when someone from outside would come. Seraphine has marked the day each question stopped. There is no release date in either ledger.\n\n");
+         outputText("Frostwhisper has drawn a line between two entries in Zenni's notes. Vey and the thief show different changes after the same session. On the following page both names appear under a fresh date. The next appointment is already marked.\n\n");
          menu();
          addButton(0,"Calibration",this.captiveStudyMenu);
       }
 
       private function studyCaptive() : void
       {
-         if(flags[kFLAGS.ZENNI_THIEF_HELD] <= 0 || int(flags[kFLAGS.ZENNI_LAST_STUDY_DAY]) == this.studyDayKey() || player.gems < 100 || !player.hasItem(consumables.HEALHERB,1))
+         if(flags[kFLAGS.ZENNI_THIEF_HELD] <= 0 || int(flags[kFLAGS.ZENNI_LAST_STUDY_DAY]) == this.studyDayKey() || player.gems < CALIBRATION_GEM_COST || !player.hasItem(consumables.HEALHERB,1))
          {
             this.captiveStudyMenu();
             return;
@@ -2608,19 +2702,37 @@ package classes.Scenes.NPCs
             this.captiveStudyMenu();
             return;
          }
-         player.gems -= 100;
+         player.gems -= CALIBRATION_GEM_COST;
          flags[kFLAGS.ZENNI_LAST_STUDY_DAY] = this.studyDayKey();
-         flags[kFLAGS.ZENNI_STUDY_COUNT] = int(flags[kFLAGS.ZENNI_STUDY_COUNT]) + 1;
+         var session:int = int(flags[kFLAGS.ZENNI_STUDY_COUNT]) + 1;
+         flags[kFLAGS.ZENNI_STUDY_COUNT] = session;
          clearOutput();
-         outputText("Zenni closes the restraint lock and starts a measured infusion. The captive recoils and tells her to stop. She records the refusal, checks the monitor, and continues the live test. The response becomes irregular; Zenni adjusts the flow until the readings stabilize, then stops the infusion and records the recovery. One healing herb and 100 gems are spent on the session.\n\n");
-         if(int(flags[kFLAGS.ZENNI_STUDY_COUNT]) >= 3 && flags[kFLAGS.ZENNI_SUBJECT_SYNTHESIS] == 0)
+
+         if(session == 1)
          {
-            flags[kFLAGS.ZENNI_SUBJECT_SYNTHESIS] = 1;
-            outputText("On the third session, the sequence repeats with enough consistency to be used in combat. Zenni labels the result Subject Synthesis. It grants a fixed additional alchemical pulse to the active family companion; further sessions do not increase it. The captive remains in the room.\n\n");
+            outputText("Seraphine asks both prisoners whether they understand what will happen. They refuse. She records both answers, slides the sheet under Zenni's hand, and makes room for Cindra at the controls. Vespera checks both doors before she gives her sister the signal.\n\n");
+            outputText("When Vey asks Cindra to stop, she turns to Zenni. \"Have you seen enough?\" Zenni looks across to the second room. The thief has not yet shown the same change. She tells Cindra to continue. Cindra does. Frostwhisper opens a fresh page for the results.\n\n");
+         }
+         else if(session == 2)
+         {
+            outputText("Vey's eyes catch the light with a color they did not have yesterday. Across the wall the thief's shadow bends out of step with them. Frostwhisper compares the two records. \"Yesterday I thought the same part of each would change first. Today we know why that assumption would ruin the next test. Leave them in separate rooms. I want to follow both changes.\"\n\n");
+            outputText("Vey tries to trade a buyer's name for the key. Vespera gets him to say it loud enough for the thief to hear, writes it down, and puts the key back on her ring. When Cindra asks whether she should begin, Vespera opens the viewing shutter.\n\n");
+         }
+         else if(session == 3)
+         {
+            outputText("Zenni sets all four sets of notes on the bench. Seraphine caught the first change when Vey tried to hide it. Vespera kept him from coordinating answers with the thief. Cindra got a second result, and Frostwhisper showed Zenni what the two results had in common.\n\n");
+            outputText("\"Now I can carry it into the field,\" Zenni says. \"Tomorrow we find out what else it can do.\" She waits while each daughter signs the new entry. From behind the partition the thief asks if that means it is over. Vespera takes the keys off the bench.\n\n");
          }
          else
          {
-            outputText("Zenni locks the room again. The captive is still being held for ongoing study; today's procedure is over, not the captivity.\n\n");
+            outputText("Seraphine collects both accounts. Vespera closes the outer door as Cindra takes her place at the controls. Frostwhisper adds a fresh line to each ledger. Neither Vey nor the thief has agreed to another session. By the time Zenni arrives, both rooms are ready.\n\n");
+         }
+
+         outputText("<b>Spent:</b> " + CALIBRATION_GEM_COST + " gems and one healing herb.\n\n");
+         if(session >= 3 && flags[kFLAGS.ZENNI_SUBJECT_SYNTHESIS] == 0)
+         {
+            flags[kFLAGS.ZENNI_SUBJECT_SYNTHESIS] = 1;
+            outputText("<b>Subject Synthesis unlocked.</b> The active family companion gains a fixed alchemical pulse. Later sessions do not increase it.\n\n");
          }
          statScreenRefresh();
          menu();
@@ -3170,6 +3282,10 @@ package classes.Scenes.NPCs
          addButton(4,"Equipment",this.shopMenu);
          addButton(5,"Visit Lab",this.enterLab);
          addButton(6,"Her condition",this.partyCondition);
+         if(this.canDiscussCliffDocket())
+         {
+            addButton(7,"Cliff docket",this.familyCampaignMenu).hint("Speak with Zenni about her stolen research.");
+         }
          addButton(14,"Followers",camp.campFollowers);
       }
       

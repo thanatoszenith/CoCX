@@ -7,7 +7,8 @@ Restored debug content for Corruption of Champions Xianxia, based on the CoCX 0.
 - Zenni's Cliffs laboratory, research and sample progression, dialogue, shop, and combat encounters.
 - Four sample lineages: True Dragon, Sphinx, Siren, and Manticore.
 - Companion travel, independent health, combat actions, camp recovery, soul-anchor rebirth, and betrayal routes.
-- Seraphine, Vespera, Cindra, and Frostwhisper using their imported CoCX portraits unchanged.
+- A Cliffs campaign after Final Integration and Zenni's recruitment trial. The player's corruption changes how they answer Zenni and which route can open.
+- Seraphine, Vespera, Cindra, and Frostwhisper take part in the campaign and become available afterward. They share one active companion slot with Zenni and use their existing CoCX portraits.
 - Hollow Star containment annex, ten composite encounters, four traps, two-phase Warden, simulation, and one-time Concordance reward.
 - Debug tools including All Unlocks and the Zenni/Hollow Star test menus.
 

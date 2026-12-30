@@ -39,6 +39,7 @@ package classes.Scenes
    import classes.Items.WeaponRange;
    import classes.Parser.Parser;
    import classes.Scenes.NPCs.JojoScene;
+   import classes.Scenes.NPCs.ZenniScene;
    import classes.Scenes.Combat.CombatAbility;
    import classes.Transformations.PossibleEffect;
    import classes.Transformations.Transformation;
@@ -555,12 +556,13 @@ package classes.Scenes
             addButton(1,"Post-trial: 80",this.familyCampaignPreset,0,80).hint("Start at the lowest corruption allowed on the corruption route.");
             addButton(2,"Act II: Good",this.familyCampaignPreset,2,20);
             addButton(3,"Act III: Corrupt",this.familyCampaignPreset,3,80);
-            addButton(4,"Captive Study",this.familyCampaignPreset,4,80).hint("Start with the thief held and two sessions already recorded.");
+            addButton(4,"Captive Study",this.familyCampaignPreset,4,80,ZenniScene.CALIBRATION_GEM_COST * 2).hint("Start with Vey and the thief held and two sessions already recorded.");
             addButton(5,"Field Roster",this.familyCampaignPreset,5,20);
             addButton(6,"Post-trial: 21",this.familyCampaignPreset,0,21).hint("Check the first value above the good route threshold.");
             addButton(7,"Post-trial: 79",this.familyCampaignPreset,0,79).hint("Check the last value below the corruption route threshold.");
             addButton(8,"Act III: Good",this.familyCampaignPreset,3,20);
-            addButton(9,"Short on Gems",this.familyCampaignPreset,3,20,199).hint("Start after the good route's enforcer fight with 199 gems. The transfer needs 200.");
+            addButton(9,"Short on Gems",this.familyCampaignPreset,3,20,ZenniScene.SAFE_TRANSFER_GEM_COST - 1).hint("Start after the good route's enforcer fight one gem short of the transfer fee.");
+            addButton(10,"Act II: Corrupt",this.familyCampaignPreset,2,80);
             addButton(13,"Weapons",this.zenniWeaponsMenu);
             addButton(14,"Back",this.zenniDebugMore);
          }
@@ -588,7 +590,7 @@ package classes.Scenes
             }
             if(checkpoint >= 3)
             {
-               flags[kFLAGS.ZENNI_FAMILY_OBJECTIVES] = gems < 200 ? 31 : 15;
+               flags[kFLAGS.ZENNI_FAMILY_OBJECTIVES] = corruption <= 20 && gems == ZenniScene.SAFE_TRANSFER_GEM_COST - 1 ? 31 : 15;
             }
             if(checkpoint >= 4)
             {
