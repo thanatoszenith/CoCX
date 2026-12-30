@@ -85,6 +85,8 @@ package classes
       protected var bonusAscMaxHP:Number = 0;
       
       private var _long:String = "<b>You have encountered something uninitialized. Please report this as a bug</b>.";
+
+      private var basicAttackTargetedFamily:Boolean = false;
       
       public var plural:Boolean = false;
       
@@ -3700,13 +3702,16 @@ package classes
       
       public function eOneAttack(param1:Boolean = false) : int
       {
+         this.basicAttackTargetedFamily = SceneLib.combat.zenniEnemyAction && SceneLib.combat.zenniEnemyTargetsFollower && !SceneLib.combat.zenniEnemyAreaAttack && SceneLib.zenniScene.familyCompanionAlive();
+         // A redirected attack is reduced by the companion's defenses in takeDamage.
+         var familyDamage:Number = this.basicAttackTargetedFamily ? this.eBaseDamage() : 0;
          var _loc3_:int = 0;
          var _loc4_:int = 0;
          var _loc5_:int = 0;
          var _loc2_:Number = 0;
          if(hasStatusEffect(StatusEffects.FlameBlade))
          {
-            _loc3_ = this.calcFireDamage();
+            _loc3_ = this.basicAttackTargetedFamily ? familyDamage : this.calcFireDamage();
             if(_loc3_ > 0)
             {
                _loc2_ = this.player.takeFireDamage(_loc3_,param1);
@@ -3714,7 +3719,7 @@ package classes
          }
          else if(hasStatusEffect(StatusEffects.ElectrifyWeapon))
          {
-            _loc4_ = this.calcLightningDamage();
+            _loc4_ = this.basicAttackTargetedFamily ? familyDamage : this.calcLightningDamage();
             if(_loc4_ > 0)
             {
                _loc2_ = this.player.takeLightningDamage(_loc4_,param1);
@@ -3722,7 +3727,7 @@ package classes
          }
          else if(hasStatusEffect(StatusEffects.WinterRider))
          {
-            _loc5_ = this.calcIceDamage();
+            _loc5_ = this.basicAttackTargetedFamily ? familyDamage : this.calcIceDamage();
             if(_loc5_ > 0)
             {
                _loc2_ = this.player.takeIceDamage(_loc5_,param1);
@@ -3730,7 +3735,7 @@ package classes
          }
          else
          {
-            _loc2_ = this.calcDamage();
+            _loc2_ = this.basicAttackTargetedFamily ? familyDamage : this.calcDamage();
             if(_loc2_ > 0)
             {
                _loc2_ = this.player.takePhysDamage(_loc2_,param1);
@@ -3785,8 +3790,12 @@ package classes
          }
          while(_loc1_ > 0)
          {
+            this.basicAttackTargetedFamily = false;
             _loc2_ = this.eOneAttack();
-            this.outputAttack(_loc2_);
+            if(!this.basicAttackTargetedFamily)
+            {
+               this.outputAttack(_loc2_);
+            }
             this.postAttack(_loc2_);
             EngineCore.statScreenRefresh();
             this.outputText("\n");

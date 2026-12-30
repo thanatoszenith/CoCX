@@ -5614,15 +5614,15 @@ package classes
          {
             if(!SceneLib.combat.zenniEnemyAreaAttack && SceneLib.combat.zenniEnemyTargetsFollower)
             {
-               if(SceneLib.zenniScene.isTraveling() && SceneLib.zenniScene.partyAlive())
+               if(SceneLib.zenniScene.familyCompanionAlive())
                {
-                  SceneLib.zenniScene.redirectPartyDamage(param1,param2,param4);
+                  SceneLib.zenniScene.redirectFamilyCompanionDamage(param1,param2,param4);
+                  return 0;
                }
-               return 0;
             }
-            if(SceneLib.combat.zenniEnemyAreaAttack && SceneLib.zenniScene.isTraveling())
+            if(SceneLib.combat.zenniEnemyAreaAttack && SceneLib.zenniScene.hasActiveFamilyCompanion())
             {
-               SceneLib.zenniScene.redirectPartyDamage(param1,param2,param4);
+               SceneLib.zenniScene.redirectFamilyCompanionDamage(param1,param2,param4);
             }
          }
          param1 = this.difficultyDamageMultiplier(param1);
@@ -5665,12 +5665,6 @@ package classes
             param1 *= 1 - 0.05 * Math.round((cor - 10) / 20);
          }
          param1 = Math.round(param1);
-         if(param1 > 0 && CoC.instance.inCombat && SceneLib.combat.zenniEnemyAction && SceneLib.zenniScene.isTraveling() && flags[kFLAGS.ZENNI_PARTY_GUARD] > 0)
-         {
-            param1 = Math.max(0,Math.round(param1 * 0.85));
-            flags[kFLAGS.ZENNI_PARTY_GUARD] = 0;
-            this.outputText("Zenni\'s raised wing catches part of the blow, softening the impact. ");
-         }
          var _loc8_:int = param1 > 0 && param1 < 1 ? 1 : int(param1);
          if(param1 > 0)
          {
@@ -5714,6 +5708,12 @@ package classes
             while(_loc9_ < param4)
             {
                _loc11_ = param1;
+               if(_loc11_ > 0 && flags[kFLAGS.ZENNI_PARTY_GUARD] > 0 && CoC.instance.inCombat && SceneLib.combat.zenniEnemyAction && SceneLib.zenniScene.familyCompanionAlive() && !CombatAbilities.TrueEvasion.isActive())
+               {
+                  _loc11_ = Math.round(_loc11_ * (int(flags[kFLAGS.ZENNI_FAMILY_ROUTE]) == 1 ? 0.7 : 0.85));
+                  flags[kFLAGS.ZENNI_PARTY_GUARD] = int(flags[kFLAGS.ZENNI_PARTY_GUARD]) - 1;
+                  this.outputText(SceneLib.zenniScene.activeFamilyCompanionName() + " catches part of the blow, softening the impact. ");
+               }
                if(hasStatusEffect(StatusEffects.ManaShield))
                {
                   if(hasPerk(PerkLib.ArcaneShielding))

@@ -19,7 +19,7 @@ package coc.view
          this.hpBar = new StatBar({
             "width":MainView.STATBAR_W - 4,
             "height":26,
-            "statName":"Zenni HP:",
+            "statName":"Family HP:",
             "showMax":true,
             "animate":false,
             "arrowStyle":"small",
@@ -42,14 +42,15 @@ package coc.view
             visible = false;
             return;
          }
-         visible = SceneLib.zenniScene.isTraveling();
+         visible = SceneLib.zenniScene.hasActiveFamilyCompanion();
          if(!visible)
          {
             return;
          }
-         this.hpBar.maxValue = SceneLib.zenniScene.partyMaxHP();
-         this.hpBar.value = SceneLib.zenniScene.partyHP();
-         this.hpBar.statName = this.hpBar.value > 0 ? "Zenni HP:" : "Zenni (down):";
+         this.hpBar.maxValue = SceneLib.zenniScene.familyCompanionMaxHP();
+         this.hpBar.value = SceneLib.zenniScene.familyCompanionHP();
+         var companionName:String = SceneLib.zenniScene.activeFamilyCompanionName();
+         this.hpBar.statName = companionName + (this.hpBar.value > 0 ? " HP:" : " (down):");
       }
    }
 }

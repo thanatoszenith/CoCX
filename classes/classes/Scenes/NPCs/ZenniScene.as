@@ -109,6 +109,8 @@ package classes.Scenes.NPCs
       private var partyPredictionRounds:int = 0;
       
       private var companionCombat:ZenniCompanionCombat;
+
+      private var daughterCombat:DaughterCompanionCombat;
       
       public function ZenniScene()
       {
@@ -117,16 +119,162 @@ package classes.Scenes.NPCs
       
       public function isTraveling() : Boolean
       {
-         if(flags[FOLLOWER] == 0 || flags[BETRAYED] > 0)
+         return this.activeFamilyCompanionId() == 1;
+      }
+
+      public function hasActiveFamilyCompanion() : Boolean
+      {
+         return this.activeFamilyCompanionId() > 0;
+      }
+
+      public function activeFamilyCompanionName() : String
+      {
+         var names:Array = ["", "Zenni", "Seraphine", "Vespera", "Cindra", "Frostwhisper"];
+         return String(names[this.activeFamilyCompanionId()]);
+      }
+
+      public function activeFamilyCompanionId() : int
+      {
+         var legacyZenni:Boolean = flags[kFLAGS.PLAYER_COMPANION_1] == "Zenni"
+            || flags[kFLAGS.PLAYER_COMPANION_2] == "Zenni"
+            || flags[kFLAGS.PLAYER_COMPANION_3] == "Zenni";
+         if(legacyZenni)
          {
-            return false;
-         }
-         if(flags[kFLAGS.PLAYER_COMPANION_1] == "Zenni" || flags[kFLAGS.PLAYER_COMPANION_2] == "Zenni" || flags[kFLAGS.PLAYER_COMPANION_3] == "Zenni")
-         {
-            flags[kFLAGS.ZENNI_TRAVELING] = 1;
             this.clearLegacySlots();
          }
-         return flags[kFLAGS.ZENNI_TRAVELING] > 0;
+
+         var active:int = int(flags[kFLAGS.ZENNI_FAMILY_ACTIVE]);
+         if(flags[kFLAGS.ZENNI_FAMILY_CAMPAIGN_COMPLETE] > 0 && this.isDaughterRecruited(active - 2))
+         {
+            flags[kFLAGS.ZENNI_TRAVELING] = 0;
+            return active;
+         }
+         if(flags[FOLLOWER] > 0 && flags[BETRAYED] == 0 && (flags[kFLAGS.ZENNI_TRAVELING] > 0 || legacyZenni))
+         {
+            flags[kFLAGS.ZENNI_FAMILY_ACTIVE] = 1;
+            flags[kFLAGS.ZENNI_TRAVELING] = 1;
+            return 1;
+         }
+         flags[kFLAGS.ZENNI_FAMILY_ACTIVE] = 0;
+         flags[kFLAGS.ZENNI_TRAVELING] = 0;
+         return 0;
+      }
+
+      public function familyCompanionProfile(param1:int) : Object
+      {
+         var multiplier:Number = Math.min(2,1 + 0.0125 * Math.max(0,Math.floor(player.level) - 70));
+         var profiles:Array = [
+            null,
+            null,
+            {"name":"Seraphine","str":420,"tou":580,"spe":650,"inte":900,"wis":880,"hp":7500,"weapon":520,"armor":500,"mdef":800},
+            {"name":"Vespera","str":630,"tou":580,"spe":920,"inte":760,"wis":650,"hp":7000,"weapon":760,"armor":560,"mdef":620},
+            {"name":"Cindra","str":850,"tou":800,"spe":760,"inte":600,"wis":640,"hp":9500,"weapon":920,"armor":730,"mdef":610},
+            {"name":"Frostwhisper","str":540,"tou":900,"spe":630,"inte":780,"wis":920,"hp":10200,"weapon":630,"armor":850,"mdef":900}
+         ];
+         if(param1 < 2 || param1 > 5)
+         {
+            return null;
+         }
+         var source:Object = profiles[param1];
+         var result:Object = {"name":source.name,"level":Math.max(70,Math.floor(player.level))};
+         for each(var stat:String in ["str","tou","spe","inte","wis","hp","weapon","armor","mdef"])
+         {
+            result[stat] = Math.round(Number(source[stat]) * multiplier);
+         }
+         return result;
+      }
+
+      private function daughterHPFlag(param1:int) : int
+      {
+         var hpFlags:Array = [kFLAGS.ZENNI_SERAPHINE_HP,kFLAGS.ZENNI_VESPERA_HP,kFLAGS.ZENNI_CINDRA_HP,kFLAGS.ZENNI_FROSTWHISPER_HP];
+         return param1 >= 0 && param1 < 4 ? int(hpFlags[param1]) : 0;
+      }
+
+      private function isDaughterRecruited(param1:int) : Boolean
+      {
+         return param1 >= 0 && param1 < 4 && (int(flags[kFLAGS.ZENNI_DAUGHTER_RECRUITED_MASK]) & (1 << param1)) != 0;
+      }
+
+      public function familyCompanionMaxHP() : Number
+      {
+         var active:int = this.activeFamilyCompanionId();
+         if(active == 1)
+         {
+            return this.partyMaxHP();
+         }
+         var profile:Object = this.familyCompanionProfile(active);
+         return profile == null ? 0 : Number(profile.hp);
+      }
+
+      public function familyCompanionHP() : Number
+      {
+         var active:int = this.activeFamilyCompanionId();
+         return active == 1 ? this.partyHP() : this.daughterCompanionHP(active - 2);
+      }
+
+      private function daughterCompanionHP(index:int) : Number
+      {
+         var profile:Object = this.familyCompanionProfile(index + 2);
+         if(profile == null)
+         {
+            return 0;
+         }
+         var hpFlag:int = this.daughterHPFlag(index);
+         var mask:int = 1 << index;
+         if((int(flags[kFLAGS.ZENNI_DAUGHTER_HP_INIT_MASK]) & mask) == 0)
+         {
+            flags[hpFlag] = Number(profile.hp);
+            flags[kFLAGS.ZENNI_DAUGHTER_HP_INIT_MASK] = int(flags[kFLAGS.ZENNI_DAUGHTER_HP_INIT_MASK]) | mask;
+         }
+         return Math.max(0,Math.min(Number(profile.hp),Number(flags[hpFlag])));
+      }
+
+      public function setFamilyCompanionHP(param1:Number) : void
+      {
+         var active:int = this.activeFamilyCompanionId();
+         if(active == 1)
+         {
+            flags[kFLAGS.ZENNI_PARTY_HP] = Math.max(0,Math.min(this.partyMaxHP(),Math.round(param1)));
+            return;
+         }
+         var index:int = active - 2;
+         var profile:Object = this.familyCompanionProfile(active);
+         if(profile != null)
+         {
+            flags[this.daughterHPFlag(index)] = Math.max(0,Math.min(Number(profile.hp),Math.round(param1)));
+            flags[kFLAGS.ZENNI_DAUGHTER_HP_INIT_MASK] = int(flags[kFLAGS.ZENNI_DAUGHTER_HP_INIT_MASK]) | (1 << index);
+         }
+      }
+
+      public function familyCompanionAlive() : Boolean
+      {
+         return this.hasActiveFamilyCompanion() && this.familyCompanionHP() > 0;
+      }
+
+      public function performFamilyCompanionCombat() : void
+      {
+         if(!this.hasActiveFamilyCompanion())
+         {
+            return;
+         }
+         if(int(flags[kFLAGS.ZENNI_FAMILY_ACTIVE]) == 1)
+         {
+            this.performCompanionCombat();
+            return;
+         }
+         if(this.daughterCombat == null)
+         {
+            this.daughterCombat = new DaughterCompanionCombat();
+         }
+         this.daughterCombat.performTurn();
+      }
+
+      public function resetFamilyCompanionCombat() : void
+      {
+         if(this.daughterCombat != null)
+         {
+            this.daughterCombat.resetForBattle();
+         }
       }
       
       private function clearLegacySlots() : void
@@ -156,7 +304,7 @@ package classes.Scenes.NPCs
       
       public function partyAttackModifier() : Number
       {
-         return this.partySlowedRounds > 0 ? 0.8 : 1;
+         return (this.partySlowedRounds > 0 ? 0.8 : 1) * (int(flags[kFLAGS.ZENNI_FAMILY_ROUTE]) == 2 ? 1.1 : 1);
       }
       
       public function partyMysticBonus() : Number
@@ -232,6 +380,7 @@ package classes.Scenes.NPCs
       
       public function resetPartyCombatConditions() : void
       {
+         flags[kFLAGS.ZENNI_PARTY_GUARD] = 0;
          this.partySlowedRounds = 0;
          this.partyWeakenedRounds = 0;
          this.partyRegenInhibitedRounds = 0;
@@ -242,6 +391,7 @@ package classes.Scenes.NPCs
          {
             this.companionCombat.resetForBattle();
          }
+         this.resetFamilyCompanionCombat();
       }
       
       public function impairPartyMovement() : void
@@ -454,7 +604,85 @@ package classes.Scenes.NPCs
             this.onPartyDeath();
          }
       }
-      
+
+      public function redirectFamilyCompanionDamage(param1:Number, param2:Number, param3:Number = 1) : void
+      {
+         if(!this.hasActiveFamilyCompanion() || !CoC.instance.inCombat || !this.familyCompanionAlive())
+         {
+            return;
+         }
+         if(int(flags[kFLAGS.ZENNI_FAMILY_ACTIVE]) == 1)
+         {
+            this.redirectPartyDamage(param1,param2,param3);
+            return;
+         }
+         if(CoC.instance.monster is ZenniBoss || !SceneLib.combat.zenniEnemyAction || !SceneLib.combat.zenniEnemyTargetsFollower && !SceneLib.combat.zenniEnemyAreaAttack)
+         {
+            return;
+         }
+         var incoming:Number = SceneLib.combat.zenniEnemyAreaAttack && SceneLib.combat.zenniAreaRawDamage > 0 ? SceneLib.combat.zenniAreaRawDamage : param1;
+         SceneLib.combat.zenniAreaRawDamage = 0;
+         if(isNaN(incoming) || incoming <= 0)
+         {
+            return;
+         }
+         var profile:Object = this.familyCompanionProfile(int(flags[kFLAGS.ZENNI_FAMILY_ACTIVE]));
+         var areaAttack:Boolean = SceneLib.combat.zenniEnemyAreaAttack;
+         var dodgeChance:Number = Math.min(20,Math.max(0,(Number(profile.spe) - CoC.instance.monster.spe) / 50));
+         if(!areaAttack && rand(10000) < Math.round(dodgeChance * 100))
+         {
+            outputText(String(profile.name) + " dodges the blow. ");
+            return;
+         }
+         var mitigation:Number = 1;
+         if(param2 <= 3)
+         {
+            mitigation = 0.2 * (1 - 0.35 * Math.min(1,Number(profile.armor) / 1400)) * (1 - 0.25 * Math.min(1,Number(profile.tou) / 1600));
+         }
+         else if(param2 != 15)
+         {
+            mitigation = (param2 == 4 ? 0.6 : 0.8) * (1 - 0.5 * Number(profile.mdef) / (700 + Number(profile.mdef)));
+         }
+         var damage:Number = Math.max(0,Math.round(player.difficultyDamageMultiplier(incoming) * mitigation * Math.max(0,param3)));
+         var remaining:Number = Math.max(0,this.familyCompanionHP() - damage);
+         this.setFamilyCompanionHP(remaining);
+         var target:String = areaAttack ? "The area attack also reaches " + profile.name : String(profile.name) + " takes the hit instead";
+         outputText(target + (damage > 0 ? " for " + damage + " damage. " : " without taking damage. "));
+         if(remaining <= 0)
+         {
+            flags[kFLAGS.ZENNI_FAMILY_ACTIVE] = 0;
+            flags[kFLAGS.ZENNI_TURN_ACTED] = 1;
+            flags[kFLAGS.ZENNI_PARTY_GUARD] = 0;
+            outputText(String(profile.name) + " is taken back to camp to recover. You can ask her to travel again after you return to camp. ");
+         }
+         statScreenRefresh();
+      }
+
+      public function beginFamilyCompanionTurn() : void
+      {
+         if(int(flags[kFLAGS.ZENNI_FAMILY_ACTIVE]) == 1)
+         {
+            this.beginPartyTurn();
+         }
+      }
+
+      public function recoverFamilyAtCamp() : void
+      {
+         if(flags[kFLAGS.ZENNI_FAMILY_CAMPAIGN_COMPLETE] == 0)
+         {
+            return;
+         }
+         for(var index:int = 0; index < 4; index++)
+         {
+            if(this.isDaughterRecruited(index))
+            {
+               var profile:Object = this.familyCompanionProfile(index + 2);
+               flags[this.daughterHPFlag(index)] = Number(profile.hp);
+               flags[kFLAGS.ZENNI_DAUGHTER_HP_INIT_MASK] = int(flags[kFLAGS.ZENNI_DAUGHTER_HP_INIT_MASK]) | (1 << index);
+            }
+         }
+      }
+
       private function onPartyDeath() : void
       {
          if(this.partyHP() > 0)
@@ -506,6 +734,10 @@ package classes.Scenes.NPCs
       public function removeFromTeam() : void
       {
          flags[kFLAGS.ZENNI_TRAVELING] = 0;
+         if(int(flags[kFLAGS.ZENNI_FAMILY_ACTIVE]) == 1)
+         {
+            flags[kFLAGS.ZENNI_FAMILY_ACTIVE] = 0;
+         }
          flags[kFLAGS.ZENNI_TURN_ACTED] = 0;
          flags[kFLAGS.ZENNI_PARTY_GUARD] = 0;
          this.clearLegacySlots();
@@ -586,6 +818,12 @@ package classes.Scenes.NPCs
             return;
          }
          clearOutput();
+         if(int(flags[kFLAGS.ZENNI_FAMILY_ROUTE]) == 2)
+         {
+            outputText("The hidden door lifts. Zenni has turned the nearest worktable into a map of the lower cliffs. Red pins mark the claimant's buyers. None mark her daughters' rooms. \"Come in. If someone sent you to see whether I can be persuaded, I suggest you ask what they are willing to lose.\"\n\n");
+            this.mainMenu();
+            return;
+         }
          if(this.isPerfected())
          {
             outputText("The hidden door lifts on its counterweight. Zenni is balancing a screwdriver on her nose while two scaled hands hold a beaker steady. Six eyes turn your way. Her armored stinger nudges a stool out of the path of her spreading, firelit wings. \"Almost had it,\" she says as the screwdriver falls.\n\n");
@@ -622,8 +860,432 @@ package classes.Scenes.NPCs
             addButton(12,"Star debrief",this.starDebrief).hint("Talk about the finished containment operation.");
          }
          addButton(13,"Her creations",this.daughtersMenu).hint("Meet four young people who began life as unplanned, sentient laboratory creations.");
+         if(flags[FOLLOWER] > 0 && flags[TRIAL_WON] > 0 && this.isPerfected() && flags[BETRAYED] == 0)
+         {
+            addButton(14,"Cliff docket",this.familyCampaignMenu).hint("Review a claimant's survey of the lower cliffs and the people displaced by it.");
+         }
       }
-      
+
+      private function familyCampaignMenu(report:String = "") : void
+      {
+         clearOutput();
+         if(report.length > 0) outputText(report + "\n\n");
+         if(flags[kFLAGS.ZENNI_FAMILY_CAMPAIGN_COMPLETE] > 0)
+         {
+            outputText(int(flags[kFLAGS.ZENNI_FAMILY_ROUTE]) == 2 ? "The claimant has withdrawn. Traders who once took its coin now ask whether Zenni has their names. The thief is still held in the lower laboratory for live study.\n\n" : "The thief's testimony and the copied ledger were delivered to the local magistrate. The claimant's paid guards have withdrawn, and the people of the depot have a record they can use against the next buyer.\n\n");
+            menu();
+            addButton(0,"Field roster",this.familyRoster);
+            addButton(14,"Back",this.returnToMain);
+            return;
+         }
+         if(flags[kFLAGS.ZENNI_FAMILY_ROUTE] == 0)
+         {
+            outputText("A surveyor's brass tube lies open on Zenni's worktable. Inside is a claimant's map for the Cliffs: a depot, a holding room, guard rotations, and a private contract for the district's water rights. Someone has been buying the local road one signature at a time.\n\n");
+            outputText("Zenni taps the edge of the map. " + (player.cor >= 80 ? "\"They have a week before their contract becomes enforceable. We can take the depot intact, make them withdraw, and leave them with the lesson that a signature is not a shield.\"" : (player.cor <= 20 ? "\"The claimant has people locked in that depot. We can get them out, preserve the ledger, and give the local magistrate enough evidence to stop the next purchase.\"" : "\"Your standing is between the two approaches this operation demands. Nothing is committed yet. The route will open once your corruption is twenty or lower, or eighty or higher.\"")) + "\n\n");
+            menu();
+            if(player.cor <= 20)
+            {
+               addButton(0,"Open the papers",this.beginFamilyCampaign,1);
+            }
+            else if(player.cor >= 80)
+            {
+               addButton(0,"Set the terms",this.beginFamilyCampaign,2);
+            }
+            else
+            {
+               addButtonDisabled(0,"Review the route","This operation requires corruption 20 or lower, or 80 or higher.");
+            }
+            addButton(14,"Back",this.returnToMain);
+            return;
+         }
+         var act:int = int(flags[kFLAGS.ZENNI_FAMILY_ACT]);
+         if(act == 1)
+         {
+            outputText("The claimant's depot is still being fitted out. Zenni spreads three pieces of evidence across the table: a forged seal, a route sheet, and a contract copy with one page removed.\n\n");
+            outputText(int(flags[kFLAGS.ZENNI_FAMILY_ROUTE]) == 2 ? "\"First we learn what they can prove. Then we decide how much of their plan survives the week.\" Zenni's voice is measured. She has already marked the names of the people who signed the claim.\n\n" : "\"We need a chain of evidence that survives a frightened witness changing their mind. No one gets rescued by a story the claimant can dismiss.\"\n\n");
+            menu();
+            if((int(flags[kFLAGS.ZENNI_FAMILY_OBJECTIVES]) & 1) == 0) addButton(0,"Seal rubbing",this.familyClue,0);
+            if((int(flags[kFLAGS.ZENNI_FAMILY_OBJECTIVES]) & 2) == 0) addButton(1,"Road schedule",this.familyClue,1);
+            if((int(flags[kFLAGS.ZENNI_FAMILY_OBJECTIVES]) & 4) == 0) addButton(2,"Missing page",this.familyClue,2);
+            if((int(flags[kFLAGS.ZENNI_FAMILY_OBJECTIVES]) & 7) == 7) addButton(3,"Intercept the scout",this.startClaimantScout);
+            addButton(14,"Back",this.returnToMain);
+            return;
+         }
+         if(act == 2)
+         {
+            outputText("The depot sits on a shelf of rock above the tide line. Its chain winch carries supply crates and locks the lower gate. Four different controls have to be handled before the captive rooms can be opened without sealing the only exit.\n\n");
+            outputText("Each daughter has taken a different part of the operation: Seraphine is working the witness ledger, Vespera is inside the lock gallery, Cindra is preparing the winch, and Frostwhisper is reading the pressure seal. Their work is already changing what the claimant can do here.\n\n");
+            menu();
+            var objectives:int = int(flags[kFLAGS.ZENNI_FAMILY_OBJECTIVES]);
+            if((objectives & 1) == 0) addButton(0,"Witness ledger",this.familyObjective,0);
+            if((objectives & 2) == 0) addButton(1,"Lock gallery",this.familyObjective,1);
+            if((objectives & 4) == 0) addButton(2,"Chain winch",this.familyObjective,2);
+            if((objectives & 8) == 0) addButton(3,"Pressure seal",this.familyObjective,3);
+            if((objectives & 15) == 15) addButton(4,"Open the depot",this.openClaimantDepot);
+            addButton(14,"Back",this.returnToMain);
+            return;
+         }
+         if(act == 3)
+         {
+            if((int(flags[kFLAGS.ZENNI_FAMILY_OBJECTIVES]) & 16) != 0)
+            {
+               outputText("The enforcer has surrendered. The witnesses are clear of the cells, and the thief has agreed to testify. Zenni has arranged a wagon, a safe room, and copies of the ledger for the magistrate. The transfer costs 200 gems and a day.\n\n");
+               menu();
+               if(player.gems >= 200) addButton(0,"Arrange transfer",this.finishSafeTransfer);
+               else addButtonDisabled(0,"Arrange transfer","You need 200 gems to fund the transfer.");
+               addButton(14,"Back",this.returnToMain);
+               return;
+            }
+            outputText("The depot is open, and the claimant's enforcer is waiting beside the water-rights register. The people inside can leave as soon as the guards are disarmed. The ledger and the contract are within reach.\n\n");
+            outputText((int(flags[kFLAGS.ZENNI_FAMILY_ROUTE]) == 2 ? "Zenni studies the enforcer's stance. \"They have been paid to mistake obedience for safety. We will remove the first advantage, then make the owner answer in person.\"" : "Zenni checks that the witness route is clear. \"Keep the exit open. Their guards are still people with a choice, even if the claimant has made that choice expensive.\"") + "\n\n");
+            menu();
+            if(int(flags[kFLAGS.ZENNI_FAMILY_ROUTE]) == 1) outputText("The magistrate can take the witnesses and records once the enforcer is dealt with. Set aside 200 gems and a day for the transfer.\n\n");
+            addButton(0,"Confront the enforcer",this.startClaimantFinal);
+            addButton(14,"Back",this.returnToMain);
+            return;
+         }
+         this.returnToMain();
+      }
+
+      private function beginFamilyCampaign(param1:int) : void
+      {
+         if(flags[kFLAGS.ZENNI_FAMILY_ROUTE] != 0 || flags[kFLAGS.ZENNI_FAMILY_CAMPAIGN_COMPLETE] > 0 || flags[FOLLOWER] == 0 || flags[TRIAL_WON] == 0 || !this.isPerfected() || flags[BETRAYED] > 0)
+         {
+            this.familyCampaignMenu();
+            return;
+         }
+         if((param1 != 1 && param1 != 2) || (param1 == 1 && player.cor > 20) || (param1 == 2 && player.cor < 80))
+         {
+            this.familyCampaignMenu();
+            return;
+         }
+         flags[kFLAGS.ZENNI_FAMILY_ROUTE] = param1;
+         flags[kFLAGS.ZENNI_FAMILY_ACT] = 1;
+         flags[kFLAGS.ZENNI_FAMILY_OBJECTIVES] = 0;
+         this.familyCampaignMenu(param1 == 2 ? "Zenni folds the map along the claimant's boundary. \"They have mistaken our patience for permission. We will take their depot, make them withdraw, and then decide what they owe.\"" : "Zenni copies the map and seals the original in a dry case. \"We keep the evidence, get the people out, and make the claimant face the magistrate with the full ledger.\" Seraphine volunteers to start with the witness names.");
+      }
+
+      private function familyClue(param1:int) : void
+      {
+         var bit:int = 1 << param1;
+         if(int(flags[kFLAGS.ZENNI_FAMILY_ACT]) != 1 || param1 < 0 || param1 > 2 || (int(flags[kFLAGS.ZENNI_FAMILY_OBJECTIVES]) & bit) != 0)
+         {
+            this.familyCampaignMenu();
+            return;
+         }
+         flags[kFLAGS.ZENNI_FAMILY_OBJECTIVES] = int(flags[kFLAGS.ZENNI_FAMILY_OBJECTIVES]) | bit;
+         if(param1 == 0)
+         {
+            this.familyCampaignMenu("You take a charcoal rubbing of the seal and compare it with the magistrate's public notices. Seraphine catches the forged edge: the paper stock is local, but the impression is from a claimant's private press. The document can be authenticated.");
+         }
+         else if(param1 == 1)
+         {
+            this.familyCampaignMenu("Vespera follows the road schedule through three dead drops and finds the missing guard rotation. The posted watch is a decoy. The real shift change comes at low tide.");
+         }
+         else
+         {
+            this.familyCampaignMenu("Cindra finds the removed page caught inside the brass tube's lining. It names the claimant's buyer and the local clerk who has been paid to misfile the contracts.");
+         }
+      }
+
+      private function startClaimantScout() : void
+      {
+         if(int(flags[kFLAGS.ZENNI_FAMILY_ACT]) != 1 || (int(flags[kFLAGS.ZENNI_FAMILY_OBJECTIVES]) & 7) != 7)
+         {
+            this.familyCampaignMenu();
+            return;
+         }
+         clearOutput();
+         outputText("At the switchback above the depot, a claimant scout reaches for the alarm line. Frostwhisper pins its brass guide with a narrow ribbon of ice while Vespera takes the path behind them. The scout turns, sees you, and draws a blade.\n\n");
+         startCombat(new ClaimantOpponent(false));
+      }
+
+      public function afterClaimantVictory(enforcer:Boolean) : void
+      {
+         CoC.instance.inCombat = false;
+         player.clearStatuses(false);
+         statScreenRefresh();
+         clearOutput();
+         if(!enforcer && int(flags[kFLAGS.ZENNI_FAMILY_ACT]) == 1)
+         {
+            flags[kFLAGS.ZENNI_FAMILY_ACT] = 2;
+            flags[kFLAGS.ZENNI_FAMILY_OBJECTIVES] = 0;
+            outputText("The scout drops the alarm line and gives up the route sheet. Vespera secures the switchback while Frostwhisper seals the alarm casing. No one has been warned at the depot. The four daughters split the work among themselves and move before the tide changes.\n\n");
+         }
+         else if(enforcer && int(flags[kFLAGS.ZENNI_FAMILY_ACT]) == 3 && flags[kFLAGS.ZENNI_FAMILY_CAMPAIGN_COMPLETE] == 0)
+         {
+            if(int(flags[kFLAGS.ZENNI_FAMILY_ROUTE]) == 1)
+            {
+               flags[kFLAGS.ZENNI_FAMILY_OBJECTIVES] = int(flags[kFLAGS.ZENNI_FAMILY_OBJECTIVES]) | 16;
+               this.familyCampaignMenu("The enforcer yields the register. Cindra lowers the lift, Seraphine leads the witnesses out, and Vespera brings back the payment list. Frostwhisper closes the pressure door behind the last person out.");
+               return;
+            }
+            if(int(flags[kFLAGS.ZENNI_FAMILY_ROUTE]) == 2)
+            {
+               flags[kFLAGS.ZENNI_THIEF_HELD] = 1;
+               outputText("The enforcer yields the register. Zenni makes the claimant sign away the water rights and empties the escrow into the district's maintenance fund. By nightfall, every competing buyer has a copy of the payment register. The guards who lowered their arms walk out.\n\n");
+               outputText("The thief offers to name everyone involved. Zenni lays the register open in front of them. \"I have the names. What I lack is a reason to let you sell them twice.\" She has the thief taken to the lower laboratory. They refuse to be studied. She enters their refusal in the log and orders a baseline reading anyway. The daughters object. Zenni keeps the key.\n\n");
+               this.finishFamilyCampaign();
+            }
+         }
+         menu();
+         addButton(0,"Continue",this.familyCampaignMenu);
+      }
+
+      private function finishSafeTransfer() : void
+      {
+         if(int(flags[kFLAGS.ZENNI_FAMILY_ACT]) != 3 || int(flags[kFLAGS.ZENNI_FAMILY_ROUTE]) != 1 || (int(flags[kFLAGS.ZENNI_FAMILY_OBJECTIVES]) & 16) == 0 || player.gems < 200)
+         {
+            this.familyCampaignMenu();
+            return;
+         }
+         player.gems -= 200;
+         flags[kFLAGS.ZENNI_THIEF_HELD] = 0;
+         clearOutput();
+         outputText("You hand over 200 gems for the wagon, ledger copies, and shelter. By the following day, the magistrate has heard the thief's testimony and accepts the forged contract into evidence. The guards are free to go, and the thief leaves alive under the magistrate's protection.\n\n");
+         this.finishFamilyCampaign();
+         statScreenRefresh();
+         doNext(this.returnFromSafeTransfer);
+      }
+
+      private function returnFromSafeTransfer() : void
+      {
+         explorer.stopExploring();
+         camp.returnToCamp(24);
+      }
+
+      private function finishFamilyCampaign() : void
+      {
+         flags[kFLAGS.ZENNI_FAMILY_ACT] = 4;
+         flags[kFLAGS.ZENNI_FAMILY_CAMPAIGN_COMPLETE] = 1;
+         flags[kFLAGS.ZENNI_DAUGHTER_RECRUITED_MASK] = 15;
+         this.initializeDaughterBodies();
+         outputText("The four daughters decide to travel with you when asked. Their work at the depot has shown what each can do in the field. You can choose one of them or Zenni from the field roster.\n\n");
+      }
+
+      public function afterClaimantDefeat(enforcer:Boolean, hpLoss:Boolean) : void
+      {
+         CoC.instance.inCombat = false;
+         player.clearStatuses(false);
+         if(hpLoss) player.HP = Math.max(player.minHP() + 1,Math.round(player.maxHP() * 0.3));
+         else player.lust = player.minLust();
+         if(this.hasActiveFamilyCompanion() && !this.familyCompanionAlive())
+         {
+            this.setFamilyCompanionHP(Math.max(1,Math.round(this.familyCompanionMaxHP() * 0.5)));
+         }
+         statScreenRefresh();
+         clearOutput();
+         outputText(enforcer ? "Cindra engages the emergency winch and lifts you clear of the depot yard. The enforcer takes cover with the register. The four sisters regroup outside the gate. You can make another attempt when you're ready.\n\n" : "Frostwhisper blocks the scout's view with a sheet of ice. Vespera pulls you off the switchback and into cover. The scout returns to the alarm line, and your notes are still in your pack.\n\n");
+         menu();
+         addButton(0,"Regroup",this.familyCampaignMenu);
+      }
+
+      private function familyObjective(objective:int, setback:String = "") : void
+      {
+         if(int(flags[kFLAGS.ZENNI_FAMILY_ACT]) != 2 || objective < 0 || objective > 3 || (int(flags[kFLAGS.ZENNI_FAMILY_OBJECTIVES]) & (1 << objective)) != 0)
+         {
+            this.familyCampaignMenu();
+            return;
+         }
+         clearOutput();
+         if(setback.length > 0) outputText(setback + "\n\n");
+         var corrupt:Boolean = int(flags[kFLAGS.ZENNI_FAMILY_ROUTE]) == 2;
+         menu();
+         switch(objective)
+         {
+            case 0:
+               outputText(corrupt ? "Seraphine finds payments to the clerk beneath a false leaf in the ledger. The names of the witnesses are on the facing page. Zenni wants the buyer list made public. Seraphine lays a blotter across the witnesses' names and waits for you to choose what to take." : "Seraphine spots missing names in the witness ledger. The counterfoils in the binding still record who was brought here. She holds the cracked spine open and passes you a sheet of impression paper.");
+               addButton(0,corrupt ? "Copy the payments" : "Lift the counterfoils",this.resolveFamilyObjective,objective,true);
+               addButton(1,corrupt ? "Copy both pages" : "Copy the last page",this.resolveFamilyObjective,objective,false);
+               break;
+            case 1:
+               outputText(corrupt ? "Vespera points out two lines under the lock gallery. One runs to the claimant's wagon gate, the other to the tunnel people are using to leave. She can jam one gate from here." : "Vespera points to the inside release and the pull chain beside it. The release opens the exit. The chain is newly oiled and runs back toward the guard post.");
+               addButton(0,corrupt ? "Jam the foot tunnel" : "Pull the chain",this.resolveFamilyObjective,objective,false);
+               addButton(1,corrupt ? "Jam the wagon gate" : "Hold the inside release",this.resolveFamilyObjective,objective,true);
+               break;
+            case 2:
+               outputText("The chain carries the full weight of the captive lift. Cindra grips it from above and can heat one fitting at a time. The brass pin connects the remote brake. The iron pawl holds the lift in place.");
+               addButton(0,"Heat the brake pin",this.resolveFamilyObjective,objective,true);
+               addButton(1,"Heat the holding pawl",this.resolveFamilyObjective,objective,false);
+               break;
+            case 3:
+               outputText("Frostwhisper listens to the pipes. A cracked seam is bleeding pressure faster than the pump can replace it. The relief valve is still working. She needs you to point her toward the part she should freeze.");
+               addButton(0,"Freeze the relief valve",this.resolveFamilyObjective,objective,false);
+               addButton(1,"Seal the cracked seam",this.resolveFamilyObjective,objective,true);
+               break;
+         }
+         addButton(14,"Back",this.familyCampaignMenu);
+      }
+
+      private function resolveFamilyObjective(objective:int, correct:Boolean) : void
+      {
+         var bit:int = 1 << objective;
+         if(int(flags[kFLAGS.ZENNI_FAMILY_ACT]) != 2 || objective < 0 || objective > 3 || (int(flags[kFLAGS.ZENNI_FAMILY_OBJECTIVES]) & bit) != 0)
+         {
+            this.familyCampaignMenu();
+            return;
+         }
+         var corrupt:Boolean = int(flags[kFLAGS.ZENNI_FAMILY_ROUTE]) == 2;
+         if(!correct)
+         {
+            var setbacks:Array = [corrupt ? "Seraphine stops your hand. \"The claimant already sold their names once. I won't help do it again.\"" : "Seraphine checks your copy and shows you the gaps. The missing names are on the counterfoils.",
+               corrupt ? "Vespera stops the lever halfway. There are people coming through the foot tunnel." : "Vespera catches your wrist. The chain runs to the alarm, where a guard is waiting for it to move.",
+               "Cindra takes her hand off the pawl. It starts to give under the weight of the lift. She braces it and tells you to pick the other fitting.",
+               "Frostwhisper thaws the valve before the pressure rises any further. \"Keep that one open. We need to close the leak.\""];
+            this.familyObjective(objective,String(setbacks[objective]));
+            return;
+         }
+         flags[kFLAGS.ZENNI_FAMILY_OBJECTIVES] = int(flags[kFLAGS.ZENNI_FAMILY_OBJECTIVES]) | bit;
+         var reports:Array = [corrupt ? "Seraphine makes two copies of the payments and strikes out the witnesses' identities. The resulting list puts the full bribe on the claimant's accounts." : "You lift the missing names from the binding. Seraphine checks them with the people in the holding rooms and gives each witness their own copy.",
+            corrupt ? "Vespera jams the claimant's wagon gate. The foot tunnel stays clear. The claimant will have to come past Zenni to leave the depot." : "Vespera slips the inside release, then wedges the door open while you take your hand off the catch. The captives have a way out that the guards cannot close.",
+            "Cindra heats the brass pin and pulls it free while you hold the loose end of the chain. The guards can no longer slam the lift shut from the yard.",
+            "You call out each reading as Frostwhisper freezes the cracked seam. The gauge settles. You mark the interval she can keep the pressure door open long enough to clear the last cell."];
+         this.familyCampaignMenu(String(reports[objective]));
+      }
+
+      private function openClaimantDepot() : void
+      {
+         if(int(flags[kFLAGS.ZENNI_FAMILY_ACT]) == 2 && (int(flags[kFLAGS.ZENNI_FAMILY_OBJECTIVES]) & 15) == 15)
+         {
+            flags[kFLAGS.ZENNI_FAMILY_ACT] = 3;
+         }
+         this.familyCampaignMenu();
+      }
+
+      private function startClaimantFinal() : void
+      {
+         if(int(flags[kFLAGS.ZENNI_FAMILY_ACT]) != 3 || (int(flags[kFLAGS.ZENNI_FAMILY_OBJECTIVES]) & 31) != 15)
+         {
+            this.familyCampaignMenu();
+            return;
+         }
+         clearOutput();
+         outputText("The last lock turns. The claimant's enforcer steps into the narrow yard with a hooked polearm and a strip of the contract wrapped around one wrist. Cindra takes the winch controls, Seraphine moves the witnesses behind cover, Vespera watches the side doors, and Frostwhisper keeps the pressure seal from closing. Zenni meets the enforcer at the center of the yard.\n\n");
+         startCombat(new ClaimantOpponent(true));
+      }
+
+      private function initializeDaughterBodies() : void
+      {
+         var index:int = 0;
+         while(index < 4)
+         {
+            var profile:Object = this.familyCompanionProfile(index + 2);
+            flags[this.daughterHPFlag(index)] = Number(profile.hp);
+            flags[kFLAGS.ZENNI_DAUGHTER_HP_INIT_MASK] = int(flags[kFLAGS.ZENNI_DAUGHTER_HP_INIT_MASK]) | (1 << index);
+            index++;
+         }
+      }
+
+      public function familyRosterAtCamp() : void
+      {
+         this.atCamp = true;
+         this.familyRoster();
+      }
+
+      private function backFromFamilyRoster() : void
+      {
+         if(this.atCamp)
+         {
+            camp.campFollowers();
+            return;
+         }
+         this.familyCampaignMenu();
+      }
+
+      private function familyRoster() : void
+      {
+         if(flags[kFLAGS.ZENNI_FAMILY_CAMPAIGN_COMPLETE] == 0)
+         {
+            this.returnToMain();
+            return;
+         }
+         clearOutput();
+         outputText("Five field cards lie on the table. One family member can travel alongside your regular companions at a time. Zenni brings a broad combat suite and phoenix recovery, and her daughters each have a specialty.\n\n");
+         var seraphine:Object = this.familyCompanionProfile(2);
+         var vespera:Object = this.familyCompanionProfile(3);
+         var cindra:Object = this.familyCompanionProfile(4);
+         var frostwhisper:Object = this.familyCompanionProfile(5);
+         outputText("Seraphine — STR " + seraphine.str + ", TOU " + seraphine.tou + ", SPE " + seraphine.spe + ", INT " + seraphine.inte + ", WIS " + seraphine.wis + ", HP " + seraphine.hp + ", weapon " + seraphine.weapon + ", armor " + seraphine.armor + ", MDef " + seraphine.mdef + ". Luminous Accord heals 10% of your maximum HP and clears one negative status every five rounds.\n");
+         outputText("Vespera — STR " + vespera.str + ", TOU " + vespera.tou + ", SPE " + vespera.spe + ", INT " + vespera.inte + ", WIS " + vespera.wis + ", HP " + vespera.hp + ", weapon " + vespera.weapon + ", armor " + vespera.armor + ", MDef " + vespera.mdef + ". Nightglass Feint is a fast strike that lowers enemy speed every four rounds.\n");
+         outputText("Cindra — STR " + cindra.str + ", TOU " + cindra.tou + ", SPE " + cindra.spe + ", INT " + cindra.inte + ", WIS " + cindra.wis + ", HP " + cindra.hp + ", weapon " + cindra.weapon + ", armor " + cindra.armor + ", MDef " + cindra.mdef + ". Cindermaw Rush adds a two-turn burn to her fire burst every four rounds.\n");
+         outputText("Frostwhisper — STR " + frostwhisper.str + ", TOU " + frostwhisper.tou + ", SPE " + frostwhisper.spe + ", INT " + frostwhisper.inte + ", WIS " + frostwhisper.wis + ", HP " + frostwhisper.hp + ", weapon " + frostwhisper.weapon + ", armor " + frostwhisper.armor + ", MDef " + frostwhisper.mdef + ". Every five rounds, Stillwinter Seal slows the enemy and reduces the next two hits aimed at you.\n\n");
+         menu();
+         if(flags[FOLLOWER] == 0 || flags[BETRAYED] > 0)
+         {
+            addButtonDisabled(0,"Zenni","Zenni is unavailable.");
+         }
+         else if(this.partyHP() <= 0)
+         {
+            addButtonDisabled(0,"Zenni","Visit Zenni at camp so she can rejoin you after rebuilding her body.");
+         }
+         else
+         {
+            addButton(0,"Zenni",this.setActiveFamilyCompanion,1).hint("Balanced all-rounder with broad attacks, regeneration, and one Phoenix Rebirth per battle.");
+         }
+         this.addDaughterRosterButton(1,"Seraphine","Heals you and clears one negative status.");
+         this.addDaughterRosterButton(2,"Vespera","Strikes quickly and disrupts enemy speed.");
+         this.addDaughterRosterButton(3,"Cindra","Hits hard with fire and inflicts a lasting burn.");
+         this.addDaughterRosterButton(4,"Frostwhisper","Slows enemies and guards against incoming hits.");
+         addButton(5,"Stay at camp",this.setActiveFamilyCompanion,0);
+         addButton(14,"Back",this.backFromFamilyRoster);
+         var activeName:String = this.activeFamilyCompanionName();
+         outputText(activeName == "" ? "No family member is traveling with you.\n\n" : activeName + " is traveling with you.\n\n");
+      }
+
+      private function addDaughterRosterButton(button:int, name:String, description:String) : void
+      {
+         if(!this.isDaughterRecruited(button - 1))
+         {
+            addButtonDisabled(button,name,"She has not joined your roster.");
+         }
+         else if(this.daughterCompanionHP(button - 1) <= 0)
+         {
+            addButtonDisabled(button,name,"She needs to recover at camp.");
+         }
+         else
+         {
+            addButton(button,name,this.setActiveFamilyCompanion,button + 1).hint(description);
+         }
+      }
+
+      private function setActiveFamilyCompanion(member:int) : void
+      {
+         if(flags[kFLAGS.ZENNI_FAMILY_CAMPAIGN_COMPLETE] == 0 || CoC.instance.inCombat)
+         {
+            return;
+         }
+         clearOutput();
+         if(member == 0)
+         {
+            this.clearLegacySlots();
+            flags[kFLAGS.ZENNI_FAMILY_ACTIVE] = 0;
+            flags[kFLAGS.ZENNI_TRAVELING] = 0;
+            outputText("The family companion place is empty.\n\n");
+         }
+         else if(member == 1 && flags[FOLLOWER] > 0 && flags[BETRAYED] == 0 && this.partyHP() > 0)
+         {
+            this.clearLegacySlots();
+            flags[kFLAGS.ZENNI_FAMILY_ACTIVE] = 1;
+            flags[kFLAGS.ZENNI_TRAVELING] = 1;
+            outputText("Zenni shoulders her field case and joins you.\n\n");
+         }
+         else if(this.isDaughterRecruited(member - 2) && this.daughterCompanionHP(member - 2) > 0)
+         {
+            this.clearLegacySlots();
+            flags[kFLAGS.ZENNI_TRAVELING] = 0;
+            flags[kFLAGS.ZENNI_FAMILY_ACTIVE] = member;
+            outputText(this.activeFamilyCompanionName() + " takes the family companion place.\n\n");
+         }
+         else
+         {
+            outputText("That companion is unavailable.\n\n");
+         }
+         statScreenRefresh();
+         menu();
+         addButton(0,"Field roster",this.familyRoster);
+         addButton(14,"Back",this.backFromFamilyRoster);
+      }
+
       private function lookAtZenni() : void
       {
          spriteSelect(this.isPerfected() ? SpriteDb.s_zenniPerfected : SpriteDb.s_zenniPrototype);
@@ -761,7 +1423,14 @@ package classes.Scenes.NPCs
                outputText("The name Phoenix Tower makes Zenni go still. \"They said they could help me understand my blood. Then came the restraints. Damage, recovery, another test. They were fascinated each time I survived.\" Her lower hands grip the desk. \"They counted the results. Nobody thought to ask me how it felt.\"\n\n");
                break;
             case 2:
-               outputText("Zenni lays out a map and points to two marks. \"The Queen wanted obedience. The Tower wanted answers, whether I could bear the experiments or not.\" She folds the map before you can speak. \"Different reasons. Same decision: that I did not get a say. This is why I ask first, and why I stop when someone says no.\"\n\n");
+               if(flags[kFLAGS.ZENNI_THIEF_HELD] > 0)
+               {
+                  outputText("Zenni lays out a map and points to two marks. \"The Queen wanted obedience. The Tower wanted answers, whether I could bear the experiments or not.\" She folds the map before you can speak. \"I know what it is to be treated as material. I know what the thief refused. I chose the result anyway. I will not call that consent, and I will not pretend I was confused.\" Her eyes settle on the lower-lab door. \"My daughters keep their own keys. I will not make them pay for my decision.\"\n\n");
+               }
+               else
+               {
+                  outputText("Zenni lays out a map and points to two marks. \"The Queen wanted obedience. The Tower wanted answers, whether I could bear the experiments or not.\" She folds the map before you can speak. \"Different reasons. Same decision: that I did not get a say. This is why I ask first, and why I stop when someone says no.\"\n\n");
+               }
                break;
             default:
                outputText("You ask who she would call family now. Zenni takes a moment. \"Someone who comes back without needing a reward. Someone who listens when I say no.\" Her wings settle. \"That sounds simple, doesn\'t it?\" She gives you a small, uncertain smile. \"I would like it to be.\"\n\n");
@@ -801,9 +1470,13 @@ package classes.Scenes.NPCs
       {
          spriteSelect(this.isPerfected() ? SpriteDb.s_zenniPerfected : SpriteDb.s_zenniPrototype);
          clearOutput();
-         outputText("Beyond the growth ward four chairs have been pulled into an untidy ring around a kettle. Someone has scrawled four names on a slate: Seraphine, Vespera, Ember, and Frostwhisper. Zenni pauses in the doorway.\n\n");
+         outputText("Beyond the growth ward four chairs have been pulled into an untidy ring around a kettle. Someone has scrawled four names on a slate: Seraphine, Vespera, Cindra, and Frostwhisper. Zenni pauses in the doorway.\n\n");
          outputText("\"I meant to grow stable tissue, not daughters. I kept making the neural structures more complex so they could adapt. Then came independent thought. Thought became awareness. Once I knew they were conscious, I understood there was a soul there too.\" Zenni rubs a thumb over the edge of her notebook. \"I didn't plan it. I could not pretend it wasn't happening.\"\n\n");
          outputText("\"The experiment was an accident. They are not mistakes. They are people, and I am responsible for their care. They get to decide who they become.\" She glances toward the chairs. \"I am their mother. I am still learning how to do that properly.\"\n\n");
+         if(int(flags[kFLAGS.ZENNI_FAMILY_ROUTE]) == 2 && flags[kFLAGS.ZENNI_FAMILY_CAMPAIGN_COMPLETE] > 0)
+         {
+            outputText("The room has changed since the depot. Seraphine keeps a copy of the captive's recorded refusal beside every reading. Vespera carries the duplicate lower-lab key and checks that the lock opens from both sides. Cindra tells Zenni plainly that the captive should be released. Frostwhisper stays near the monitor so the captive's safety does not become an afterthought. Zenni hears each of them. She does not change her decision.\n\n");
+         }
          if(this.isPerfected())
          {
             outputText("Her heavy manticore tail curls carefully around the chair legs. \"And yes, they have all made fun of the new tail. Fairly.\"\n\n");
@@ -811,7 +1484,7 @@ package classes.Scenes.NPCs
          menu();
          addButton(0,"Seraphine",this.talkDaughter,0);
          addButton(1,"Vespera",this.talkDaughter,1);
-         addButton(2,"Ember",this.talkDaughter,2);
+         addButton(2,"Cindra",this.talkDaughter,2);
          addButton(3,"Frostwhisper",this.talkDaughter,3);
          addButton(4,"Back",this.returnToMain);
       }
@@ -830,9 +1503,9 @@ package classes.Scenes.NPCs
                "Vespera looks toward the cliff door. \"If you find the old containment halls, don't trust a wall simply because it is standing. Those stones were built to keep something in, and they don't care who gets caught outside.\""
             ],
             [
-               "Ember, a phoenix and hellhound blend, warms the kettle with one hand and watches you from behind a curtain of flame-colored hair. She has enough energy for three people and keeps close whenever Zenni looks tired. \"Before you ask, I didn't burn the workbench. That time.\" A grin pulls at her mouth. \"The trick is knowing when to stop.\"",
-               "\"Mother wanted to teach me to control the heat,\" Ember says. \"I wanted her to teach me why it matters. Turns out she has been burned by enough people that she takes promises seriously.\" The fire in her palm dims to a spark.",
-               "Ember catches a floating coal and closes her fist around it. \"If you help her finish the integration, remember she is still Zenni afterward. All the power in the world won't make her stop worrying about the people at this table.\""
+               "Cindra, a phoenix and hellhound blend, warms the kettle with one hand and watches you from behind a curtain of flame-colored hair. She has enough energy for three people and keeps close whenever Zenni looks tired. \"Before you ask, I didn't burn the workbench. That time.\" A grin pulls at her mouth. \"The trick is knowing when to stop.\"",
+               "\"Mother wanted to teach me to control the heat,\" Cindra says. \"I wanted her to teach me why it matters. Turns out she has been burned by enough people that she takes promises seriously.\" The fire in her palm dims to a spark.",
+               "Cindra catches a floating coal and closes her fist around it. \"If you help her finish the integration, remember she is still Zenni afterward. All the power in the world won't make her stop worrying about the people at this table.\""
             ],
             [
                "Frostwhisper, shaped by bat, nekomata, and ice-spirit lineages, is repairing a cracked cup with a seam of glittering ice. Quietly observant, she notices where the join is weakest before the cup slips. Her voice is low and measured. \"Careful. It is stronger than the ceramic now, but sudden heat will undo the join.\" She sets the cup down between you.",
@@ -840,8 +1513,8 @@ package classes.Scenes.NPCs
                "Frostwhisper studies the condensation on the glass. \"An unstable lock will always insist that it is holding, right up to the moment it breaks. I felt your anchor hold the same soul while your new body grew. It was quiet, but it was not empty.\" Zenni goes still, then nods. \"I know. It was still me.\""
             ]
          ];
-         var names:Array = ["Seraphine","Vespera","Ember","Frostwhisper"];
-         var keys:Array = [kFLAGS.ZENNI_DAUGHTER_SERAPHINE,kFLAGS.ZENNI_DAUGHTER_VESPERA,kFLAGS.ZENNI_DAUGHTER_EMBER,kFLAGS.ZENNI_DAUGHTER_FROSTWHISPER];
+         var names:Array = ["Seraphine","Vespera","Cindra","Frostwhisper"];
+         var keys:Array = [kFLAGS.ZENNI_DAUGHTER_SERAPHINE,kFLAGS.ZENNI_DAUGHTER_VESPERA,kFLAGS.ZENNI_DAUGHTER_CINDRA,kFLAGS.ZENNI_DAUGHTER_FROSTWHISPER];
          var page:int = int(flags[int(keys[which])]) % 3;
          flags[int(keys[which])] = (page + 1) % 3;
          var portraits:Array = [SpriteDb.s_zenniSeraphine,SpriteDb.s_zenniVespera,SpriteDb.s_zenniEmber,SpriteDb.s_zenniFrostwhisper];
@@ -877,6 +1550,26 @@ package classes.Scenes.NPCs
       
       private function talkEthics() : void
       {
+         if(int(flags[kFLAGS.ZENNI_FAMILY_ROUTE]) == 2 && flags[kFLAGS.ZENNI_THIEF_HELD] == 0)
+         {
+            clearOutput();
+            outputText("Zenni lays the forged seal beside a copy of the contract. \"The claimant wagered that no one on these cliffs could answer a signature with anything stronger. I intend to make that wager expensive.\" She closes the studies ledger before you can see whether there is a name on the next page.\n\n");
+            this.talkOptions();
+            return;
+         }
+         if(int(flags[kFLAGS.ZENNI_FAMILY_ROUTE]) == 2)
+         {
+            if(this.talkFollowup(kFLAGS.ZENNI_TALK_ETHICS,["You ask about the locked lower room. Zenni opens the ledger to the first session. \"They said no. I wrote it down before I started. I knew exactly what the answer was.\" She closes the page. \"I did not mistake a useful result for permission. I decided the result mattered more.\n\n","You ask what the claimant's people can expect from her. \"A choice, first. A warning, once. If they threaten my daughters or try to put the witnesses back behind that gate, the consequences become deliberate. I want them to understand who ordered it, who was paid, and what happens next. Fear without a name is wasteful.\"\n\n","You ask whether her daughters' objections can change her mind. Zenni looks toward the hall. \"They can tell me I am wrong. They can keep their keys and refuse to take part. I will protect them from the claimant, and I will not make them carry the blame for my choice. They cannot make me call the thief's refusal an agreement.\"\n\n"]))
+            {
+               return;
+            }
+            clearOutput();
+            outputText("You ask whether she still believes in the limits she used to defend. Zenni closes the ledger. \"I believe in limits. I choose who they protect.\"\n\n");
+            outputText("She taps the record of the captive's refusal. \"This person is alive because I need the work to continue. The guards were allowed to stand down. The witnesses were allowed to leave. The distinction is intentional.\"\n\n");
+            outputText("Her voice stays level. \"The people who threaten my daughters will learn what their choices cost. The people who stay out of it will be left alone. I do not need a room full of bodies. I need the next person to decide the contract is not worth signing.\"\n\n");
+            this.talkOptions();
+            return;
+         }
          if(this.talkFollowup(kFLAGS.ZENNI_TALK_ETHICS,["You ask about the sealed doors. Zenni pulls down a diagram. \"Containment means my mistakes stay mine.\" She points to a shutoff. \"If something can spread, I assume it will. That way nobody else has to pay for my optimism.\"\n\n","Zenni catches you looking at the glass vessels. \"Those are tissue cultures. No thoughts, no awareness. No little people in jars.\" She exhales. \"I know why you would ask. That is why I keep records you can actually read.\"\n\n","You ask whether she would cross her own rules to save lives. Zenni takes time with the answer. \"I can choose risks for myself. I can ask someone else after explaining what might happen. I will not make a stranger into material without their agreement.\" Her eyes settle on yours. \"Not even for a brilliant result.\"\n\n"]))
          {
             return;
@@ -995,6 +1688,21 @@ package classes.Scenes.NPCs
       
       private function talkTrust() : void
       {
+         if(int(flags[kFLAGS.ZENNI_FAMILY_ROUTE]) == 2 && flags[kFLAGS.ZENNI_THIEF_HELD] == 0)
+         {
+            clearOutput();
+            outputText("Zenni draws four lines on the depot map. Each leads to a different exit. \"My daughters each know how to leave on their own. I trust them enough to give them that choice. The claimant has built a different sort of loyalty. Let us see what theirs costs when the gates open.\"\n\n");
+            this.talkOptions();
+            return;
+         }
+         if(int(flags[kFLAGS.ZENNI_FAMILY_ROUTE]) == 2)
+         {
+            clearOutput();
+            outputText("You ask whether her daughters still trust her. Zenni does not look away. \"Not in the way they did. Seraphine records the refusal. Vespera keeps the key. Cindra argues with me to my face. Frostwhisper watches the monitor.\"\n\n");
+            outputText("She checks the lower-lab latch from the outside. \"I will not ask them to forgive it, and I will not let the claimant use them to reach me. Their anger is theirs. The choice was mine.\"\n\n");
+            this.talkOptions();
+            return;
+         }
          if(this.talkFollowup(kFLAGS.ZENNI_TALK_TRUST,["You ask what trust means. Zenni folds her upper arms. \"Not having to watch the door when someone stands behind me.\" Her lower hands go still. \"And believing that if I say something is dangerous, there is a reason. Ask me what it is. I would rather explain than have you agree blindly.\"\n\n","Zenni recalls your argument over the pressure valve. \"You were right. Terribly irritating.\" She gives you a look. \"You enjoyed saying it, too.\" Then her smile softens. \"But you stayed and helped fix it. That mattered more.\"\n\n","Zenni watches you for a moment. \"I know you have other places to go. I do not want to hold you here.\" She taps her journal. \"But if you come back, there will be tea. And perhaps one or two discoveries.\" She thinks. \"Possibly ten.\"\n\n"]))
          {
             return;
@@ -1846,6 +2554,84 @@ package classes.Scenes.NPCs
          addButton(7,"Safeguards",this.askVault);
          addButton(8,"Training Arena",this.trainingMenu);
          addButton(9,"Upstairs",this.returnToMain);
+         if(flags[kFLAGS.ZENNI_THIEF_HELD] > 0)
+         {
+            addButton(10,"Calibration",this.captiveStudyMenu).hint("Review Zenni's continuing live study in the locked lower room.");
+         }
+      }
+
+      private function captiveStudyMenu() : void
+      {
+         clearOutput();
+         if(flags[kFLAGS.ZENNI_THIEF_HELD] <= 0)
+         {
+            this.lowerLab();
+            return;
+         }
+         outputText("Behind the lower laboratory's inner lock, the thief is strapped into a standing restraint frame. A monitor tracks pulse, breathing, and the response to the current compound. The captive is awake and asks to be released. Zenni writes down the request, checks the gauges, and does not open the door.\n\n");
+         outputText("Study sessions are live, deliberate, and non-consensual. The captive remains held whether a session is run today or not. Count recorded: " + int(flags[kFLAGS.ZENNI_STUDY_COUNT]) + "." + (flags[kFLAGS.ZENNI_SUBJECT_SYNTHESIS] > 0 ? " Subject Synthesis is already calibrated; further sessions do not stack its combat effect." : " Three sessions are required to calibrate Subject Synthesis.") + "\n\n");
+         menu();
+         if(int(flags[kFLAGS.ZENNI_LAST_STUDY_DAY]) == this.studyDayKey())
+         {
+            addButtonDisabled(0,"Begin a session","Zenni has already run a session today.");
+         }
+         else if(player.gems < 100 || !player.hasItem(consumables.HEALHERB,1))
+         {
+            addButtonDisabled(0,"Begin a session","A session uses 100 gems and one healing herb.");
+         }
+         else
+         {
+            addButton(0,"Begin a session",this.studyCaptive);
+         }
+         addButton(1,"Inspect the readings",this.captiveReadings);
+         addButton(14,"Back",this.lowerLab);
+      }
+
+      private function captiveReadings() : void
+      {
+         clearOutput();
+         outputText("The monitor shows a stable pulse and a repeated stress response whenever Zenni changes the compound. The captive describes the pain and asks her to stop. Zenni marks both statements in the ledger. She has made no attempt to disguise the response as consent.\n\n");
+         outputText("A second page records three separate aims: identify the response threshold, find a stable interruption point, and learn whether the resulting pattern can be reproduced. The final page is headed SUBJECT SYNTHESIS.\n\n");
+         menu();
+         addButton(0,"Calibration",this.captiveStudyMenu);
+      }
+
+      private function studyCaptive() : void
+      {
+         if(flags[kFLAGS.ZENNI_THIEF_HELD] <= 0 || int(flags[kFLAGS.ZENNI_LAST_STUDY_DAY]) == this.studyDayKey() || player.gems < 100 || !player.hasItem(consumables.HEALHERB,1))
+         {
+            this.captiveStudyMenu();
+            return;
+         }
+         if(!player.consumeItem(consumables.HEALHERB,1))
+         {
+            this.captiveStudyMenu();
+            return;
+         }
+         player.gems -= 100;
+         flags[kFLAGS.ZENNI_LAST_STUDY_DAY] = this.studyDayKey();
+         flags[kFLAGS.ZENNI_STUDY_COUNT] = int(flags[kFLAGS.ZENNI_STUDY_COUNT]) + 1;
+         clearOutput();
+         outputText("Zenni closes the restraint lock and starts a measured infusion. The captive recoils and tells her to stop. She records the refusal, checks the monitor, and continues the live test. The response becomes irregular; Zenni adjusts the flow until the readings stabilize, then stops the infusion and records the recovery. One healing herb and 100 gems are spent on the session.\n\n");
+         if(int(flags[kFLAGS.ZENNI_STUDY_COUNT]) >= 3 && flags[kFLAGS.ZENNI_SUBJECT_SYNTHESIS] == 0)
+         {
+            flags[kFLAGS.ZENNI_SUBJECT_SYNTHESIS] = 1;
+            outputText("On the third session, the sequence repeats with enough consistency to be used in combat. Zenni labels the result Subject Synthesis. It grants a fixed additional alchemical pulse to the active family companion; further sessions do not increase it. The captive remains in the room.\n\n");
+         }
+         else
+         {
+            outputText("Zenni locks the room again. The captive is still being held for ongoing study; today's procedure is over, not the captivity.\n\n");
+         }
+         statScreenRefresh();
+         menu();
+         addButton(0,"Review the room",this.captiveStudyMenu);
+      }
+
+      private function studyDayKey() : int
+      {
+         // Zero marks an unused day. New Game Plus can start before day zero.
+         var day:int = int(model.time.days);
+         return day < 0 ? day : day + 1;
       }
       
       private function lowerArchives() : void
@@ -2360,6 +3146,10 @@ package classes.Scenes.NPCs
             outputText("Zenni sits at the edge of camp with a warm mug in two hands, alive again. Sparks still drift from her phoenix wings. \"Oh. You are back.\" She looks at her regenerated claws. \"Yes, I died out there. The second time was final for that body.\" She holds up the mug. \"The anchor did what it was meant to. I would like to stop testing it for today.\"\n\n");
             outputText("She closes her notebook. \"I am staying here until you ask me along again. No surprise return to the battlefield.\" She takes a sip. \"I would like to finish my tea first.\"\n\n");
          }
+         else if(flags[kFLAGS.ZENNI_FAMILY_ROUTE] == 2)
+         {
+            outputText("Zenni has taken over a table at the edge of camp. Reports are laid out according to how quickly she expects an answer. She moves one aside for you. \"Tell me which matter requires my attention.\"\n\n");
+         }
          else
          {
             outputText("At camp, Zenni is working at a desk made from two crates. Two hands catch an inkpot while another closes her notebook. She looks up. \"Oh, there you are. Is that the kettle or my equipment making that noise?\"\n\n");
@@ -2367,7 +3157,14 @@ package classes.Scenes.NPCs
          }
          menu();
          addButton(0,"Talk",this.talkMenu);
-         addButton(1,"Travel together",this.teamMenu);
+         if(flags[kFLAGS.ZENNI_FAMILY_CAMPAIGN_COMPLETE] > 0)
+         {
+            addButton(1,"Field roster",this.familyRoster);
+         }
+         else
+         {
+            addButton(1,"Travel together",this.teamMenu);
+         }
          addButton(2,"Field treatment",this.fieldTreatment);
          addButton(3,"Training",this.trainingMenu);
          addButton(4,"Equipment",this.shopMenu);
@@ -2413,7 +3210,14 @@ package classes.Scenes.NPCs
          menu();
          if(flags[FOLLOWER] > 0)
          {
-            addButton(0,"Travel together",this.teamMenu).hint("Ask Zenni to come along or stay at camp.");
+            if(flags[kFLAGS.ZENNI_FAMILY_CAMPAIGN_COMPLETE] > 0)
+            {
+               addButton(0,"Field roster",this.familyRoster);
+            }
+            else
+            {
+               addButton(0,"Travel together",this.teamMenu).hint("Ask Zenni to come along or stay at camp.");
+            }
             addButton(1,"Field treatment",this.fieldTreatment);
          }
          else if(flags[TRIAL_WON] > 0 && this.hasAllSamples() && this.isPerfected())
@@ -2564,7 +3368,9 @@ package classes.Scenes.NPCs
                addButton(0,"Continue",this.teamMenu);
                return;
             }
+            this.clearLegacySlots();
             flags[kFLAGS.ZENNI_TRAVELING] = 1;
+            flags[kFLAGS.ZENNI_FAMILY_ACTIVE] = 1;
             outputText("Zenni shoulders her field bag, checks her wings against the doorway, and falls into step beside you. " + "\"Oh, good. I was beginning to think I\'d have to go looking for trouble myself.\"\n\n");
          }
          statScreenRefresh();

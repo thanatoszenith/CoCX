@@ -674,6 +674,11 @@ package classes.Scenes.NPCs
                this.synthesis(_loc2_,_loc1_);
          }
          this.recordMove(_loc3_,_loc4_,_loc2_);
+         if(int(flags[kFLAGS.ZENNI_FAMILY_ROUTE]) == 2 && flags[kFLAGS.ZENNI_SUBJECT_SYNTHESIS] > 0 && this.round % 3 == 0 && this.stillFighting())
+         {
+            outputText("Zenni releases a measured alchemical pulse from her Subject Synthesis reagent. ");
+            this.hitAcid(_loc2_.inte * 0.12);
+         }
          if(this.turnDamage > 0)
          {
             outputText(" Zenni deals " + Math.round(this.turnDamage) + " damage. ");

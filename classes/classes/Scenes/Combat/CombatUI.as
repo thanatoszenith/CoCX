@@ -750,7 +750,6 @@ package classes.Scenes.Combat
          }
          playerBusy = true;
          customMenu = false;
-         SceneLib.zenniScene.isTraveling();
          if(player.hasStatusEffect(StatusEffects.SimplifiedNonPCTurn))
          {
             combat.simplifiedPrePCTurn_smart();
@@ -1868,17 +1867,18 @@ package classes.Scenes.Combat
       
       private function isZenniIndependentTurn() : Boolean
       {
-         return SceneLib.zenniScene.isTraveling() && SceneLib.zenniScene.partyAlive() && !(monster is ZenniBoss) && monster.HP > monster.minHP() && flags[kFLAGS.ZENNI_TURN_ACTED] == 0;
+         return flags[kFLAGS.ZENNI_TURN_ACTED] == 0 && !(monster is ZenniBoss) && monster.HP > monster.minHP() && SceneLib.zenniScene.familyCompanionAlive();
       }
       
       private function doZenniIndependentTurn() : void
       {
          flags[kFLAGS.ZENNI_TURN_ACTED] = 1;
-         if(!monster.preCompanionSeal("Zenni"))
+         var companionName:String = SceneLib.zenniScene.activeFamilyCompanionName();
+         if(!monster.preCompanionSeal(companionName))
          {
             return;
          }
-         SceneLib.zenniScene.beginPartyTurn();
+         SceneLib.zenniScene.beginFamilyCompanionTurn();
          combat.comfoll.zenniCombatActions();
          monster.postCompanionAction();
       }

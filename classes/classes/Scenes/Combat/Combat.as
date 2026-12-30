@@ -23751,7 +23751,7 @@ package classes.Scenes.Combat
          {
             return;
          }
-         this.zenniEnemyTargetsFollower = SceneLib.zenniScene.isTraveling() && SceneLib.zenniScene.partyAlive() && !(monster is ZenniBoss) && Math.random() < 0.5;
+         this.zenniEnemyTargetsFollower = !(monster is ZenniBoss) && SceneLib.zenniScene.familyCompanionAlive() && Math.random() < 0.5;
          this.zenniEnemyAreaAttack = false;
          this.zenniAreaRawDamage = 0;
          this.zenniEnemyAction = true;

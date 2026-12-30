@@ -1680,6 +1680,17 @@ package classes.Scenes
          {
             _loc1_++;
          }
+         if(flags[kFLAGS.ZENNI_FAMILY_CAMPAIGN_COMPLETE] > 0)
+         {
+            var recruitedDaughters:int = int(flags[kFLAGS.ZENNI_DAUGHTER_RECRUITED_MASK]);
+            for(var daughter:int = 0; daughter < 4; daughter++)
+            {
+               if((recruitedDaughters & (1 << daughter)) != 0)
+               {
+                  _loc1_++;
+               }
+            }
+         }
          if(flags[kFLAGS.ALVINA_FOLLOWER] > 12 && flags[kFLAGS.ALVINA_FOLLOWER] < 20)
          {
             _loc1_++;
@@ -2313,6 +2324,10 @@ package classes.Scenes
       public function nightTimeActiveFollowers() : Number
       {
          var _loc1_:Number = 0;
+         if(flags[kFLAGS.ZENNI_FAMILY_CAMPAIGN_COMPLETE] > 0 || (flags[kFLAGS.ZENNI_FOLLOWER] > 0 && flags[kFLAGS.ZENNI_BETRAYED] == 0))
+         {
+            _loc1_++;
+         }
          if(followerShouldra() && !player.hasStatusEffect(StatusEffects.ShouldraOff))
          {
             _loc1_++;
@@ -3167,17 +3182,27 @@ package classes.Scenes
             CoC.instance.inCombat = false;
             menu();
          }
+         if(flags[kFLAGS.ZENNI_FAMILY_CAMPAIGN_COMPLETE] > 0)
+         {
+            SceneLib.zenniScene.recoverFamilyAtCamp();
+            var familyCompanion:String = SceneLib.zenniScene.activeFamilyCompanionName();
+            outputText(familyCompanion == "" ? "The family field cards are on the camp table. No family member is traveling with you.\n\n" : familyCompanion + " is traveling with you. The family field cards are on the camp table.\n\n");
+            _loc2_.add("Field roster",SceneLib.zenniScene.familyRosterAtCamp).hint("Choose one member of Zenni's family to travel alongside the party.");
+         }
          if(flags[kFLAGS.ZENNI_FOLLOWER] > 0 && flags[kFLAGS.ZENNI_BETRAYED] == 0)
          {
-            if(SceneLib.zenniScene.isTraveling())
+            if(flags[kFLAGS.ZENNI_FAMILY_CAMPAIGN_COMPLETE] == 0)
             {
-               outputText(SceneLib.zenniScene.isPerfected() ? "Zenni has brought her field notes back to the [camp]. Her four scaled hands are cleaning the instruments she carried on the trail.\n\n" : "Zenni has brought her field notes back to the [camp]. Her white four-sleeved laboratory coat is spread neatly beside her while four clawed hands clean her travel instruments.\n\n");
+               if(SceneLib.zenniScene.isTraveling())
+               {
+                  outputText(SceneLib.zenniScene.isPerfected() ? "Zenni has brought her field notes back to the [camp]. Her four scaled hands are cleaning the instruments she carried on the trail.\n\n" : "Zenni has brought her field notes back to the [camp]. Her white four-sleeved laboratory coat is spread neatly beside her while four clawed hands clean her travel instruments.\n\n");
+               }
+               else
+               {
+                  outputText("Zenni keeps a travel satchel and a compact medicine case near the edge of the [camp]. She is available to accompany you when you ask.\n\n");
+               }
             }
-            else
-            {
-               outputText("Zenni keeps a travel satchel and a compact medicine case near the edge of the [camp]. She is available to accompany you when you ask.\n\n");
-            }
-            _loc2_.add("Zenni",SceneLib.zenniScene.campVisit).hint("Visit your chimera companion, manage her place on the team, or receive field treatment.");
+            _loc2_.add("Zenni",SceneLib.zenniScene.campVisit).hint("Talk with Zenni, browse equipment, train, or receive field treatment.");
          }
          if(!(model.time.hours <= 5 || model.time.hours >= 23))
          {

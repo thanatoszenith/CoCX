@@ -6109,6 +6109,9 @@ package classes.GlobalFlags
 
       public static const ZENNI_DAUGHTER_EMBER:int = 3066;
 
+      // Compatibility alias: the former source label is retained for existing saves.
+      public static const ZENNI_DAUGHTER_CINDRA:int = 3066;
+
       public static const ZENNI_DAUGHTER_FROSTWHISPER:int = 3067;
       
       public static const ZENNI_RECRUIT_TRIAL_WON:int = 3074;
@@ -6134,6 +6137,23 @@ package classes.GlobalFlags
       public static const ZENNI_PARTY_LAST_MAX:int = 3084;
       
       public static const ZENNI_LAST_TREATMENT_DAY:int = 3085;
+
+      // Shared Zenni and daughters companion slot and post-trial campaign.
+      public static const ZENNI_FAMILY_ROUTE:int = 3086;
+      public static const ZENNI_FAMILY_ACT:int = 3087;
+      public static const ZENNI_FAMILY_OBJECTIVES:int = 3088;
+      public static const ZENNI_FAMILY_ACTIVE:int = 3089;
+      public static const ZENNI_DAUGHTER_RECRUITED_MASK:int = 3090;
+      public static const ZENNI_SERAPHINE_HP:int = 3091;
+      public static const ZENNI_VESPERA_HP:int = 3092;
+      public static const ZENNI_CINDRA_HP:int = 3093;
+      public static const ZENNI_FROSTWHISPER_HP:int = 3094;
+      public static const ZENNI_DAUGHTER_HP_INIT_MASK:int = 3095;
+      public static const ZENNI_THIEF_HELD:int = 3096;
+      public static const ZENNI_STUDY_COUNT:int = 3097;
+      public static const ZENNI_LAST_STUDY_DAY:int = 3098;
+      public static const ZENNI_SUBJECT_SYNTHESIS:int = 3099;
+      public static const ZENNI_FAMILY_CAMPAIGN_COMPLETE:int = 3100;
       
       public static const GLOBAL_FLAGS_ARRAY:Array = [NEW_GAME_PLUS_BONUS_UNLOCKED_HERM,SHOW_SPRITES_FLAG,SILLY_MODE_ENABLE_FLAG,SCENEHUNTER_PRINT_CHECKS,SCENEHUNTER_OTHER,SCENEHUNTER_DICK_SELECT,SCENEHUNTER_LOSS_SELECT,SCENEHUNTER_MOCK_FIGHTS,SCENEHUNTER_UNI_HERMS,WATERSPORTS_ENABLED,LVL_UP_FAST,MUTATIONS_SPOILERS,NEWPERKSDISPLAY,INVT_MGMT_TYPE,CHARVIEWER_ENABLED,CHARVIEW_STYLE,CHARVIEW_ARMOR_HIDDEN,USE_OLD_FONT,BACKGROUND_STYLE,IMAGEPACK_OFF,SPRITE_STYLE,USE_12_HOURS,USE_METRICS,AUTO_LEVEL,STRENGTH_SCALING,SPEED_SCALING,WISDOM_SCALING,INTELLIGENCE_SCALING,TOUGHNESS_SCALING,SECONDARY_STATS_SCALING,BOSS_CHAMPION_ELITE_SCALING,PRIMARY_DIFFICULTY,USSDISPLAY_STYLE,IMDB_DETAILS,BUTTON_ICONS_DISABLED,STATBAR_ANIMATIONS];
       

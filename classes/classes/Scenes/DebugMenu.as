@@ -168,7 +168,7 @@ package classes.Scenes
             addButton(8,"Test Scene",this.testScene);
             addButton(9,"Test Tf",this.testTfMenu);
             addButton(10,"Debug set var",this.debugSetVarMenu);
-            addButton(11,"Perfected Chimera Tests",this.zenniDebugMenu).hint("Dedicated Zenni test controls and state presets. These change only Zenni flags.");
+            addButton(11,"Perfected Chimera Tests",this.zenniDebugMenu).hint("Dedicated Zenni test controls, scenario presets, and campaign checkpoints.");
             CONFIG::debug
             {
                addButton(12,"All Unlocks",this.unlockAllPerksAbilitiesAchievements).hint("Grant every registered perk, expose every combat ability, and unlock every defined achievement. Debug use only.");
@@ -533,10 +533,83 @@ package classes.Scenes
          {
             SceneLib.zenniScene.discoverHollowStar();
          });
-         addButton(13,"Weapons",this.zenniWeaponsMenu);
+         CONFIG::release
+         {
+            addButton(13,"Weapons",this.zenniWeaponsMenu);
+         }
+         CONFIG::debug
+         {
+            addButton(13,"Route Presets",this.familyCampaignDebugMenu).hint("Set up a Cliffs campaign checkpoint, captive study, or companion roster.");
+         }
          addButton(14,"Back",this.zenniDebugMenu);
       }
-      
+
+      CONFIG::debug
+      {
+         private function familyCampaignDebugMenu() : void
+         {
+            clearOutput();
+            outputText("<b>Cliffs Campaign Debug Presets</b>\n\nEach preset resets Zenni's state and sets the Champion's gems and corruption. The study preset also stocks healing herbs if there is room in the inventory.\n\n");
+            menu();
+            addButton(0,"Post-trial: 20",this.familyCampaignPreset,0,20).hint("Start at the highest corruption allowed on the good route.");
+            addButton(1,"Post-trial: 80",this.familyCampaignPreset,0,80).hint("Start at the lowest corruption allowed on the corruption route.");
+            addButton(2,"Act II: Good",this.familyCampaignPreset,2,20);
+            addButton(3,"Act III: Corrupt",this.familyCampaignPreset,3,80);
+            addButton(4,"Captive Study",this.familyCampaignPreset,4,80).hint("Start with the thief held and two sessions already recorded.");
+            addButton(5,"Field Roster",this.familyCampaignPreset,5,20);
+            addButton(6,"Post-trial: 21",this.familyCampaignPreset,0,21).hint("Check the first value above the good route threshold.");
+            addButton(7,"Post-trial: 79",this.familyCampaignPreset,0,79).hint("Check the last value below the corruption route threshold.");
+            addButton(8,"Act III: Good",this.familyCampaignPreset,3,20);
+            addButton(9,"Short on Gems",this.familyCampaignPreset,3,20,199).hint("Start after the good route's enforcer fight with 199 gems. The transfer needs 200.");
+            addButton(13,"Weapons",this.zenniWeaponsMenu);
+            addButton(14,"Back",this.zenniDebugMore);
+         }
+
+         private function familyCampaignPreset(checkpoint:int, corruption:int, gems:int = 500) : void
+         {
+            resetZenniFlags();
+            flags[kFLAGS.ZENNI_MET] = 1;
+            flags[kFLAGS.ZENNI_SAMPLE_DRAGON] = 1;
+            flags[kFLAGS.ZENNI_SAMPLE_SPHINX] = 1;
+            flags[kFLAGS.ZENNI_SAMPLE_SIREN] = 1;
+            flags[kFLAGS.ZENNI_SAMPLE_MANTICORE] = 1;
+            flags[kFLAGS.ZENNI_INTEGRATION_COMPLETE] = 1;
+            flags[kFLAGS.ZENNI_RECRUIT_TRIAL_WON] = 1;
+            flags[kFLAGS.ZENNI_FOLLOWER] = 1;
+            flags[kFLAGS.ZENNI_TRAVELING] = 1;
+            flags[kFLAGS.ZENNI_FAMILY_ACTIVE] = 1;
+            player.gems = gems;
+            player.cor = corruption;
+
+            if(checkpoint >= 2)
+            {
+               flags[kFLAGS.ZENNI_FAMILY_ROUTE] = corruption >= 80 ? 2 : 1;
+               flags[kFLAGS.ZENNI_FAMILY_ACT] = Math.min(checkpoint,4);
+            }
+            if(checkpoint >= 3)
+            {
+               flags[kFLAGS.ZENNI_FAMILY_OBJECTIVES] = gems < 200 ? 31 : 15;
+            }
+            if(checkpoint >= 4)
+            {
+               flags[kFLAGS.ZENNI_FAMILY_CAMPAIGN_COMPLETE] = 1;
+               flags[kFLAGS.ZENNI_DAUGHTER_RECRUITED_MASK] = 15;
+            }
+            if(checkpoint == 4)
+            {
+               flags[kFLAGS.ZENNI_THIEF_HELD] = 1;
+               flags[kFLAGS.ZENNI_STUDY_COUNT] = 2;
+               var herbShortfall:int = 2 - player.itemCount(consumables.HEALHERB);
+               if(herbShortfall > 0)
+               {
+                  inventory.tryAddMultipleItemsToPlayer(consumables.HEALHERB,herbShortfall);
+               }
+            }
+            SceneLib.zenniScene.initializePartyBody();
+            SceneLib.zenniScene.firstMeeting();
+         }
+      }
+
       private function zenniStateCheck() : void
       {
          clearOutput();
@@ -759,6 +832,10 @@ package classes.Scenes
          flags[kFLAGS.ZENNI_PARTY_PANDORA_USED] = 0;
          flags[kFLAGS.ZENNI_PARTY_REBIRTH_USED] = 0;
          flags[kFLAGS.ZENNI_TALK_FAMILY] = 0;
+         flags[kFLAGS.ZENNI_DAUGHTER_SERAPHINE] = 0;
+         flags[kFLAGS.ZENNI_DAUGHTER_VESPERA] = 0;
+         flags[kFLAGS.ZENNI_DAUGHTER_CINDRA] = 0;
+         flags[kFLAGS.ZENNI_DAUGHTER_FROSTWHISPER] = 0;
          flags[kFLAGS.ZENNI_SLEEP_AMBUSH_DONE] = 0;
          flags[kFLAGS.ZENNI_LAB_CONFRONTATIONS] = 0;
          flags[kFLAGS.ZENNI_STAR_ENCOUNTERS] = 0;
@@ -772,6 +849,21 @@ package classes.Scenes
          flags[kFLAGS.ZENNI_STAR_DEBRIEF] = 0;
          flags[kFLAGS.ZENNI_PARTY_LAST_MAX] = 0;
          flags[kFLAGS.ZENNI_LAST_TREATMENT_DAY] = 0;
+         flags[kFLAGS.ZENNI_FAMILY_ROUTE] = 0;
+         flags[kFLAGS.ZENNI_FAMILY_ACT] = 0;
+         flags[kFLAGS.ZENNI_FAMILY_OBJECTIVES] = 0;
+         flags[kFLAGS.ZENNI_FAMILY_ACTIVE] = 0;
+         flags[kFLAGS.ZENNI_DAUGHTER_RECRUITED_MASK] = 0;
+         flags[kFLAGS.ZENNI_SERAPHINE_HP] = 0;
+         flags[kFLAGS.ZENNI_VESPERA_HP] = 0;
+         flags[kFLAGS.ZENNI_CINDRA_HP] = 0;
+         flags[kFLAGS.ZENNI_FROSTWHISPER_HP] = 0;
+         flags[kFLAGS.ZENNI_DAUGHTER_HP_INIT_MASK] = 0;
+         flags[kFLAGS.ZENNI_THIEF_HELD] = 0;
+         flags[kFLAGS.ZENNI_STUDY_COUNT] = 0;
+         flags[kFLAGS.ZENNI_LAST_STUDY_DAY] = 0;
+         flags[kFLAGS.ZENNI_SUBJECT_SYNTHESIS] = 0;
+         flags[kFLAGS.ZENNI_FAMILY_CAMPAIGN_COMPLETE] = 0;
       }
       
       private function testTfMenu() : void

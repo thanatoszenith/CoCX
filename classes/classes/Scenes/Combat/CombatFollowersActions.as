@@ -126,11 +126,11 @@ package classes.Scenes.Combat
       
       public function zenniCombatActions() : void
       {
-         if(monster is ZenniBoss || !SceneLib.zenniScene.isTraveling() || !SceneLib.zenniScene.partyAlive())
+         if(monster is ZenniBoss || !SceneLib.zenniScene.familyCompanionAlive())
          {
             return;
          }
-         SceneLib.zenniScene.performCompanionCombat();
+         SceneLib.zenniScene.performFamilyCompanionCombat();
       }
       
       public function neisaCombatActions() : void
